@@ -1,7 +1,7 @@
 #define MyAppName "SylverOptimizer"
-; La versión llega por línea de comandos (ISCC /DMyAppVersion=X.Y.Z) desde el archivo VERSION de la raíz
+; The version comes from the command line (ISCC /DMyAppVersion=X.Y.Z), read from the VERSION file at the repository root
 #ifndef MyAppVersion
-  #error Falta la versión: compila con ISCC /DMyAppVersion=X.Y.Z (lo hacen Crear_Instalador.bat y el workflow de release)
+  #error Missing version: compile with ISCC /DMyAppVersion=X.Y.Z (Crear_Instalador.bat and the release workflow do this)
 #endif
 #define MyAppPublisher "Santiago De la Mora"
 #define MyAppURL "https://github.com/santiagodelamora/SylverOptimizer_Crossplatform_Application"
@@ -31,9 +31,19 @@ SolidCompression=yes
 WizardStyle=modern
 ArchitecturesAllowed=x64
 ArchitecturesInstallIn64BitMode=x64
+; The wizard follows the Windows display language, like the app: English for en-*, Spanish for es-*.
+; Any other language shows the Select Language dialog with Spanish preselected (the first entry in
+; [Languages]), the same fallback the app uses. /LANG=english or /LANG=spanish skips the detection.
+LanguageDetectionMethod=uilanguage
+ShowLanguageDialog=auto
+; Installers up to 1.2.0 only had Spanish, so their uninstall entry records "spanish": reusing it
+; would keep showing a Spanish wizard to English speakers who update from those versions.
+UsePreviousLanguage=no
 
 [Languages]
+; Spanish goes first: it is the default language and the fallback for other Windows languages
 Name: "spanish"; MessagesFile: "compiler:Languages\Spanish.isl"
+Name: "english"; MessagesFile: "compiler:Default.isl"
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
@@ -41,6 +51,7 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 [Files]
 Source: "..\publish\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "..\..\README.md"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\..\README.en.md"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\..\LICENSE"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
