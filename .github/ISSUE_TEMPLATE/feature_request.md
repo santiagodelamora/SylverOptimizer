@@ -6,9 +6,16 @@ labels: enhancement
 assignees: ''
 ---
 
+<!-- 🌐 Escribe en español o en inglés. / Write in English or Spanish. -->
+
 ## 💡 ¿Qué función o mejora te gustaría ver? / Proposed Feature
 
 <!-- 🇪🇸 Describe la nueva característica o mejora. / 🇺🇸 Describe the new feature or enhancement. -->
+
+## 🖥️ Plataforma / Platform
+
+- [ ] 🖥️ Windows
+- [ ] 📱 Android
 
 ## 🎯 ¿Qué problema resuelve? / Problem Statement
 
@@ -16,5 +23,5 @@ assignees: ''
 
 ## 🛠️ Propuesta Técnica o Visual (Opcional) / Technical or UI Proposal (Optional)
 
-<!-- Si tienes ideas de qué API de Windows usar o cómo debería verse en la interfaz WPF, descríbelas aquí. -->
-
+<!-- 🇪🇸 Si tienes ideas de qué API de Windows o de Android usar, o de cómo debería verse en la interfaz, descríbelas aquí. -->
+<!-- 🇺🇸 If you have ideas about which Windows or Android API to use, or how it should look in the UI, describe them here. -->
