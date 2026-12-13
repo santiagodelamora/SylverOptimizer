@@ -15,11 +15,35 @@
     <Description>Optimizador de RAM, Caché y Monitor de CPU para Windows 11</Description>
     <Copyright>Copyright (C) 2026 Santiago De la Mora</Copyright>
     <PackageLicenseExpression>GPL-3.0-or-later</PackageLicenseExpression>
+    <!-- Language of Resources\Strings.resx: used when the Windows language has no translation -->
+    <NeutralLanguage>es</NeutralLanguage>
   </PropertyGroup>
 
   <ItemGroup>
     <Resource Include="Assets\app.ico" />
   </ItemGroup>
+
+  <!--
+    UI texts: Resources\Strings.resx (Spanish) and Resources\Strings.en.resx (English). The
+    SylverOptimizer.Resources.Strings class, with one property per text, is generated into obj\ at build time
+    (it is not versioned).
+  -->
+  <ItemGroup>
+    <EmbeddedResource Update="Resources\Strings.resx">
+      <StronglyTypedLanguage>CSharp</StronglyTypedLanguage>
+      <StronglyTypedNamespace>SylverOptimizer.Resources</StronglyTypedNamespace>
+      <StronglyTypedClassName>Strings</StronglyTypedClassName>
+      <StronglyTypedFileName>$(BaseIntermediateOutputPath)Strings.g.cs</StronglyTypedFileName>
+      <PublicClass>true</PublicClass>
+    </EmbeddedResource>
+  </ItemGroup>
+
+  <!--
+    WPF first compiles a temporary assembly (the *_wpftmp project) to resolve the types used in XAML, and that step
+    does not generate resources: without this target it cannot find the Strings class. In the normal build ResGen has
+    already run and is not repeated.
+  -->
+  <Target Name="GenerateStringsClassBeforeCompile" BeforeTargets="CoreCompile" DependsOnTargets="PrepareResourceNames;ResGen" />
 
   <!-- El proyecto de tests vive dentro de windows/: se excluye de la app y puede ver los miembros internal -->
   <ItemGroup>

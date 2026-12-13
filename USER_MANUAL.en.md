@@ -26,7 +26,10 @@ Welcome to the official user manual for **SylverOptimizer**, a native suite for 
 **SylverOptimizer** shows the memory and processor usage of your PC or mobile device at all times, frees memory from other processes where the operating system allows it, and cleans old temporary files.
 
 ### Before you start: what to expect
-Windows and Android already manage memory on their own. "Cached" or "standby" memory counts as available and is reused as soon as an app needs it, so freeing it rarely makes a device faster. SylverOptimizer shows **real measurements**: if an action frees no measurable memory, it says so; if something cannot be measured, it shows `N/D`.
+Windows and Android already manage memory on their own. "Cached" or "standby" memory counts as available and is reused as soon as an app needs it, so freeing it rarely makes a device faster. SylverOptimizer shows **real measurements**: if an action frees no measurable memory, it says so; if something cannot be measured, it shows `N/A`.
+
+### Interface language
+SylverOptimizer follows the system language: it is shown in **English** when Windows or Android is set to English, and in **Spanish** for Spanish or any other language. This manual names the buttons as they appear in English; the [Spanish manual](./MANUAL_DE_USUARIO.md) names them as they appear in Spanish.
 
 ### How does it work without putting your device at risk?
 SylverOptimizer uses only the official APIs of each operating system:
@@ -67,13 +70,13 @@ The app opens only once per session: running it again brings the already open wi
 | Android Feature | Android 8 to 13 | Android 14 or higher |
 | :--- | :---: | :---: |
 | Monitoring of RAM, Kernel Cache, Swap / ZRAM and battery temperature | ✅ Yes | ✅ Yes |
-| Average CPU frequency (`N/D` if the device blocks `sysfs`) | ✅ Yes | ✅ Yes |
+| Average CPU frequency (`N/A` if the device blocks `sysfs`) | ✅ Yes | ✅ Yes |
 | Free RAM, purge cached apps and Auto-RAM | ✅ Yes | ❌ Not allowed by the system |
-| Close a specific app | ✅ `Liberar` button | ✅ `Ajustes` button (force-stop manually) |
+| Close a specific app | ✅ `Release` button | ✅ `Settings` button (force-stop manually) |
 | Recently used apps list | ✅ With *Usage Access* | ✅ With *Usage Access* |
 | SylverOptimizer cache cleanup and storage manager shortcut | ✅ Yes | ✅ Yes |
 
-> **💡 Tip:** to see the recently used apps list, tap the **`🛡️ Acceso a Uso`** button in the top-right corner and authorize **SylverOptimizer** on the system screen that opens.
+> **💡 Tip:** to see the recently used apps list, tap the **`🛡️ Usage Access`** button in the top-right corner and authorize **SylverOptimizer** on the system screen that opens.
 
 ---
 
@@ -82,11 +85,11 @@ The app opens only once per session: running it again brings the already open wi
 At the top of the screen you will find the global controls:
 
 1. **App title**: gradient `⚡` icon and the **SylverOptimizer** name.
-2. **View selector (`📊 Panel Principal` | `⚙️ Configuración`)**: switches between the monitoring dashboard and the customization panel.
-3. **Quick toggle `Auto-liberar RAM (>85%)` (Windows) / `Auto-RAM (>85%)` (Android 13 and below)**: turns automatic RAM freeing above the threshold on or off. On Android 14 and above it is hidden.
+2. **View selector (`📊 Dashboard` | `⚙️ Settings`)**: switches between the monitoring dashboard and the customization panel.
+3. **Quick toggle `Auto-release RAM (>85%)` (Windows) / `Auto-RAM (>85%)` (Android 13 and below)**: turns automatic RAM freeing above the threshold on or off. On Android 14 and above it is hidden.
 4. **Privileges / permissions button**:
-   - **On Windows:** **`🛡️ Elevar a Administrador`** restarts the app with Administrator rights (after a UAC prompt) to enable `C:\Windows\Temp` cleanup and the *Standby List* purge. With rights active it shows **`⚡ Modo Administrador Activo`**.
-   - **On Android:** **`🛡️ Acceso a Uso`** opens the `PACKAGE_USAGE_STATS` permission settings, needed for the recently used apps list. When granted it shows **`⚡ Uso Activo`**.
+   - **On Windows:** **`🛡️ Run as Administrator (Standby List)`** restarts the app with Administrator rights (after a UAC prompt) to enable `C:\Windows\Temp` cleanup and the *Standby List* purge. With rights active it shows **`⚡ Administrator Mode Active`**.
+   - **On Android:** **`🛡️ Usage Access`** opens the `PACKAGE_USAGE_STATS` permission settings, needed for the recently used apps list. When granted it shows **`⚡ Usage Active`**.
 
 ---
 
@@ -101,38 +104,38 @@ A colored dot and a title summarize the state on every reading:
 - **On Android**, based on RAM only (same `68%` and `85%` thresholds), because processor frequency does not indicate load. The title also shows the average CPU frequency.
 
 ### Session Counters
-- **`RAM LIBERADA (SESIÓN)`** (freed RAM): total available memory gained, measured before and after each action, since you opened the app. Discarded standby cache is not added, because it already counted as available.
-- **`CACHÉ LIMPIADA (SESIÓN)`** (cleaned cache): disk space recovered by deleting temporary files during the session.
+- **`RAM RELEASED (SESSION)`**: total available memory gained, measured before and after each action, since you opened the app. Discarded standby cache is not added, because it already counted as available.
+- **`CACHE CLEANED (SESSION)`**: disk space recovered by deleting temporary files during the session.
 
 ### Main button
-- **On Windows — `🚀 OPTIMIZAR TODO (1-CLIC)`**: runs in sequence:
+- **On Windows — `🚀 OPTIMIZE ALL (1-CLICK)`**: runs in sequence:
   1. **RAM freeing** (*Working Sets*).
   2. **Standby List purge** only if the app runs as Administrator **and** you enabled that option in Settings (it is off by default).
   3. **Cleanup of temporary files** older than 7 days (`%TEMP%`, `C:\Windows\Temp` as Administrator, thumbnail cache) and, if enabled, a DNS cache flush.
   4. **Refresh** of gauges, process list and counters.
-- **On Android 13 and below — `🚀 OPTIMIZAR TODO (1-CLIC)`**: asks to close background processes, purges cached user apps (if enabled in Settings) and cleans SylverOptimizer's cache.
-- **On Android 14 and above — `📦 LIBERAR ESPACIO (ANDROID)`**: opens Android's storage manager, which is what can actually free space on the phone.
+- **On Android 13 and below — `🚀 OPTIMIZE ALL (1-TAP)`**: asks to close background processes, purges cached user apps (if enabled in Settings) and cleans SylverOptimizer's cache.
+- **On Android 14 and above — `📦 FREE UP SPACE (ANDROID)`**: opens Android's storage manager, which is what can actually free space on the phone.
 
 ---
 
 ## 5. Physical RAM & Cache Module
 
 ### Visual Elements
-- **Header**: total installed physical memory (for example, `16.0 GB Totales`).
+- **Header**: total installed physical memory (for example, `16.0 GB Total`).
 - **Circular RAM gauge**: memory usage percentage and `used GB / total GB`. It turns amber or red under high memory pressure.
 - **RAM history (60s)**: memory usage over the last minute.
 
 ### Details Grid
-1. **En Uso** (in use): RAM occupied by the system and applications.
-2. **Disponible** (available): RAM that can be assigned immediately (includes standby cache).
-3. **Caché / Standby** *(Windows)* | **Caché Kernel** *(Android, `Cached + Buffers` from `/proc/meminfo`)*: memory used as disk cache.
-4. **Commit (Pag.)** *(Windows)* | **Swap / ZRAM** *(Android)*: committed virtual memory on Windows or compressed swap memory on Android.
+1. **In Use**: RAM occupied by the system and applications.
+2. **Available**: RAM that can be assigned immediately (includes standby cache).
+3. **Cache / Standby** *(Windows)* | **Kernel Cache** *(Android, `Cached + Buffers` from `/proc/meminfo`)*: memory used as disk cache.
+4. **Commit (Paged)** *(Windows)* | **Swap / ZRAM** *(Android)*: committed virtual memory on Windows or compressed swap memory on Android.
 
 ### Action Buttons
 - **On Windows:**
-  - **`🧹 Liberar RAM (Working Sets)`**: trims *Working Sets* and shows how much available memory increased.
-  - **`⚡ Purgar Caché RAM (Standby)`**: empties the *Standby List* (requires Administrator). Not recommended: it forces apps to reread their data from disk.
-- **On Android 13 and below:** **`🧹 Liberar RAM (2º Plano)`** and **`⚡ Purgar Caché RAM`** ask Android to close background processes. A note reminds you that closing apps usually costs more CPU and battery.
+  - **`🧹 Release RAM (Working Sets)`**: trims *Working Sets* and shows how much available memory increased.
+  - **`⚡ Purge RAM Cache (Standby)`**: empties the *Standby List* (requires Administrator). Not recommended: it forces apps to reread their data from disk.
+- **On Android 13 and below:** **`🧹 Release RAM`** and **`⚡ Purge RAM Cache`** ask Android to close background processes. A note reminds you that closing apps usually costs more CPU and battery.
 - **On Android 14 and above:** instead of the buttons, a note explains that the system does not allow closing other apps' processes.
 
 ---
@@ -143,20 +146,20 @@ A colored dot and a title summarize the state on every reading:
 - **Info button (`ⓘ`)**: shows the processor or SoC model, logical cores, architecture (`x64` / `arm64-v8a`) and, on Android, the battery temperature.
 - **Circular gauge**:
   - **On Windows**: CPU usage (%) calculated with `GetSystemTimes`.
-  - **On Android**: average core frequency as a percentage of its maximum (*"de frec. máx."*). It is not CPU usage: Android does not let apps read it. It shows `N/D` if the device blocks the reading.
+  - **On Android**: average core frequency as a percentage of its maximum (*"of max freq."*). It is not CPU usage: Android does not let apps read it. It shows `N/A` if the device blocks the reading.
 - **History (60s)**: CPU usage on Windows or average frequency on Android.
 
 ### Details Grid
-- **On Windows**: **Procesos** (processes), **Hilos (Threads)**, **Handles** and **Caché Temporal** (size of temporary files older than 7 days).
-- **On Android**: **Núcleos** (cores), **Temp. Batería** (`°C`, or `N/D` if the system does not report it) and **Caché App** (size of SylverOptimizer's cache).
+- **On Windows**: **Processes**, **Threads**, **Handles** and **Temp Cache** (size of temporary files older than 7 days).
+- **On Android**: **Cores**, **Battery Temp.** (`°C`, or `N/A` if the system does not report it) and **App Cache** (size of SylverOptimizer's cache).
 
 ### Cleanup Buttons
 - **On Windows:**
-  - **`🔍 Analizar Caché`**: counts the temporary files older than 7 days and their size, **without deleting anything**.
-  - **`🗑️ Limpiar Caché Temporal (+ DNS)`**: deletes those files (files in use or read-only are skipped) and, if enabled, flushes the DNS cache.
+  - **`🔍 Scan Cache`**: counts the temporary files older than 7 days and their size, **without deleting anything**.
+  - **`🗑️ Clean Temp Cache (+ DNS)`**: deletes those files (files in use or read-only are skipped) and, if enabled, flushes the DNS cache.
 - **On Android:**
-  - **`🔍 Analizar`** and **`🗑️ Limpiar caché de la app`**: measure and delete SylverOptimizer's cache.
-  - **`📦 Liberar espacio (Ajustes de Android)`** (Android 13 and below; on Android 14+ it is the main button): opens the system storage manager.
+  - **`🔍 Scan`** and **`🗑️ Clean app cache`**: measure and delete SylverOptimizer's cache.
+  - **`📦 Free up space (Android Settings)`** (Android 13 and below; on Android 14+ it is the main button): opens the system storage manager.
 
 ---
 
@@ -164,14 +167,14 @@ A colored dot and a title summarize the state on every reading:
 
 ### On Windows: processes with the highest RAM usage
 - Lists the **12 processes** with the largest *Working Set*: name, `PID` and RAM in `MB`.
-- **`Liberar` button** (free): trims only that process and shows how much its *Working Set* dropped and how much available memory increased. While it works, the other buttons are disabled.
-- **`🔄 Actualizar` button** (refresh): refreshes the list (it also refreshes every 4 monitor cycles).
+- **`Release` button**: trims only that process and shows how much its *Working Set* dropped and how much available memory increased. While it works, the other buttons are disabled.
+- **`🔄 Refresh` button**: refreshes the list (it also refreshes every 4 monitor cycles).
 
 ### On Android: recently used apps (12 h)
 - Requires the **Usage Access** permission. Without it, the list is empty and explains how to grant it.
-- Shows launchable apps used in the last 12 hours, with the time since last use (*"hace 5 min"*). Android does not let an app see how much RAM each app uses.
-- **Per-app button**: **`Liberar`** on Android 13 and below (asks to close its background processes) or **`Ajustes`** on Android 14 and above (opens the app in system settings so you can force-stop it).
-- **`🔄 Actualizar` button**: refreshes the list (it also refreshes every 30 seconds and when you return to the app).
+- Shows launchable apps used in the last 12 hours, with the time since last use (*"5 min ago"*). Android does not let an app see how much RAM each app uses.
+- **Per-app button**: **`Release`** on Android 13 and below (asks to close its background processes) or **`Settings`** on Android 14 and above (opens the app in system settings so you can force-stop it).
+- **`🔄 Refresh` button**: refreshes the list (it also refreshes every 30 seconds and when you return to the app).
 
 ---
 
@@ -180,14 +183,14 @@ A colored dot and a title summarize the state on every reading:
 Event console with timestamps (`[HH:mm:ss]`):
 
 - Logs app startup, permission status, available memory gained, cleanup results and the **Auto-Optimization** decisions (for example, when RAM stays high or the wait between trims grows).
-- **On Windows**, unexpected errors appear as `⚠️ Error inesperado` in the banner and the log, without closing the app, and are saved with their details in `%LocalAppData%\SylverOptimizer\errors.log`.
-- **`Limpiar Log` button** (clear log): empties the visible console history.
+- **On Windows**, unexpected errors appear as `⚠️ Unexpected error` in the banner and the log, without closing the app, and are saved with their details in `%LocalAppData%\SylverOptimizer\errors.log`.
+- **`Clear Log` button**: empties the visible console history.
 
 ---
 
 ## 9. Settings Section & Color Themes
 
-When you open **`⚙️ Configuración`**, changes apply instantly and **are saved automatically**.
+When you open **`⚙️ Settings`**, changes apply instantly and **are saved automatically**.
 
 ### 🎨 1. The 8 Color Themes (identical on Windows & Android)
 1. **Emerald Cyber *(Default)***: deep dark with neon green (`#00E676`) and cyan blue (`#00B0FF`) accents.
@@ -202,14 +205,14 @@ When you open **`⚙️ Configuración`**, changes apply instantly and **are sav
 ### 🧠 2. Automation & Preferences
 - **Free RAM automatically above the threshold** (Windows and Android 13 and below): after each trim it waits until RAM drops 5 points below the threshold and, if a trim does not lower RAM durably, lengthens the wait between trims from 60 seconds up to 30 minutes.
 - **RAM usage trigger threshold (`65%` to `95%`)**: `85%` by default.
-- **Purge the Standby List on 'Optimizar Todo (1-Clic)'** *(Windows)*: off by default and not recommended. If you used it in an earlier version, it was turned off once when updating; you can turn it back on.
-- **Purge cached RAM on 'Optimizar Todo (1-Clic)'** *(Android 13 and below)*: includes the purge of cached user apps in one-click.
+- **Purge the Standby List when using 'Optimize All (1-Click)'** *(Windows)*: off by default and not recommended. If you used it in an earlier version, it was turned off once when updating; you can turn it back on.
+- **Purge the standby RAM cache when using 'Optimize All (1-Tap)'** *(Android 13 and below)*: includes the purge of cached user apps in one-click.
 - **Flush DNS cache when cleaning** *(Windows)*: runs `ipconfig /flushdns` together with the temporary file cleanup.
 - **Telemetry refresh rate**: **`⚡ 0.5s`** (fast), **`⏱️ 1.0s`** (standard) or **`🍃 2.0s`** (power saving).
 - **Local persistence**:
   - **On Windows**: `%LocalAppData%\SylverOptimizer\settings.json`.
   - **On Android**: the app's private `SharedPreferences` (`sylver_optimizer_settings`).
-- **`🔄 Restaurar Predeterminados` / `🔄 Restaurar` button** (restore defaults): goes back to the *Emerald Cyber* theme and all factory values.
+- **`🔄 Restore Defaults` (Windows) / `🔄 Restore` (Android) button**: goes back to the *Emerald Cyber* theme and all factory values.
 
 ---
 
@@ -223,19 +226,19 @@ When you open **`⚙️ Configuración`**, changes apply instantly and **are sav
 Because it is a real measurement of the increase in available memory. Standby cache already counted as available, and trimmed pages with unsaved changes do not become available immediately. A small figure is not an error.
 
 ### ❓ Why don't "Free RAM" and "Auto-RAM" appear on Android 14 and above?
-Since Android 14, the system only lets an app close its own processes. Android manages the memory of other apps and frees it when needed. To close a specific app, use its **`Ajustes`** button in the list and choose *Force stop*.
+Since Android 14, the system only lets an app close its own processes. Android manages the memory of other apps and frees it when needed. To close a specific app, use its **`Settings`** button in the list and choose *Force stop*.
 
 ### ❓ Why does Android show CPU frequency instead of usage?
-Since Android 8, apps cannot read real processor usage (`/proc/stat`). The average frequency relative to the maximum is the closest real data available. If the device does not allow reading it either, you will see `N/D`.
+Since Android 8, apps cannot read real processor usage (`/proc/stat`). The average frequency relative to the maximum is the closest real data available. If the device does not allow reading it either, you will see `N/A`.
 
-### ❓ What is the "🛡️ Acceso a Uso" button for on Android?
+### ❓ What is the "🛡️ Usage Access" button for on Android?
 For privacy, Android only reveals which apps were used recently if you grant the **Usage Access (`PACKAGE_USAGE_STATS`)** permission. SylverOptimizer uses it for the recently used apps list.
 
 ### ❓ Why doesn't the cleanup delete every temporary file?
 To avoid breaking anything: it only deletes files older than 7 days (a recent temporary file may still be needed, for example by an installer waiting for a restart) and skips files in use or read-only. It also leaves `C:\Windows\Prefetch` alone, which Windows uses to start apps faster.
 
 ### ❓ What does "Swap / ZRAM" mean on Android?
-Most Android devices reserve a block of compressed memory called **ZRAM** to hold rarely used pages. `Swap / ZRAM` shows how much of that virtual memory the device is using, just like `Commit (Pag.)` on Windows.
+Most Android devices reserve a block of compressed memory called **ZRAM** to hold rarely used pages. `Swap / ZRAM` shows how much of that virtual memory the device is using, just like `Commit (Paged)` on Windows.
 
 ### ❓ When should I use "Purge RAM Cache (Standby)" on Windows?
 Almost never. The *Standby List* is Windows' disk cache and already counts as available memory; emptying it forces data to be reread from disk. It only makes sense for occasional tests, such as measuring cold-start load times.

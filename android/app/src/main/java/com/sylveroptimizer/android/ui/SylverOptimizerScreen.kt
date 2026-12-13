@@ -52,6 +52,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -60,6 +61,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.repeatOnLifecycle
+import com.sylveroptimizer.android.R
 import com.sylveroptimizer.android.services.ColorThemeDefinition
 import com.sylveroptimizer.android.services.RecentAppItem
 import com.sylveroptimizer.android.services.SystemMetricsSnapshot
@@ -68,18 +70,20 @@ import java.util.Locale
 import kotlin.math.roundToInt
 
 /** Tiempo desde el último uso de una app: "ahora", "hace 5 min" o "hace 3 h". */
+@Composable
 private fun formatLastUsed(lastUsedMs: Long): String {
     val minutes = ((System.currentTimeMillis() - lastUsedMs) / 60_000L).coerceAtLeast(0L)
     return when {
-        minutes < 1L -> "ahora"
-        minutes < 60L -> "hace $minutes min"
-        else -> "hace ${minutes / 60L} h"
+        minutes < 1L -> stringResource(R.string.last_used_now)
+        minutes < 60L -> formattedStringResource(R.string.last_used_minutes, minutes)
+        else -> formattedStringResource(R.string.last_used_hours, minutes / 60L)
     }
 }
 
 /** "N/D" si el sistema no informa la temperatura de la batería. */
+@Composable
 private fun formatBatteryTemperature(celsius: Double?): String {
-    return celsius?.let { String.format(Locale.US, "%.1f °C", it) } ?: "N/D"
+    return celsius?.let { String.format(Locale.US, "%.1f °C", it) } ?: stringResource(R.string.not_available)
 }
 
 @Composable
@@ -109,13 +113,13 @@ fun SylverOptimizerScreen(
         for (intent in intents) {
             try {
                 context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-                viewModel.addLog("Abriendo el gestor de almacenamiento de Android.")
+                viewModel.addLog(context.getString(R.string.log_opening_storage_manager))
                 return
             } catch (_: Exception) {
                 // Algunos fabricantes no implementan ACTION_MANAGE_STORAGE: se prueba la siguiente
             }
         }
-        viewModel.addLog("No se pudo abrir el gestor de almacenamiento de Android.")
+        viewModel.addLog(context.getString(R.string.log_storage_manager_failed))
     }
 
     // La lista se refresca en ON_RESUME: si el usuario fuerza la detención, la app sale de ella
@@ -129,9 +133,9 @@ fun SylverOptimizerScreen(
                     addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 }
             )
-            viewModel.addLog("Abriendo Ajustes de '${item.appName}' para forzar su detención.")
+            viewModel.addLog(context.formatString(R.string.log_opening_app_settings, item.appName))
         } catch (_: Exception) {
-            viewModel.addLog("No se pudieron abrir los Ajustes de '${item.appName}'.")
+            viewModel.addLog(context.formatString(R.string.log_app_settings_failed, item.appName))
         }
     }
 
@@ -223,7 +227,7 @@ fun SylverOptimizerScreen(
                             fontWeight = FontWeight.Bold
                         )
                         Text(
-                            text = "Optimizador de RAM, Caché y Monitor de CPU para Android",
+                            text = stringResource(R.string.app_tagline),
                             color = activeTheme.textSecondary,
                             fontSize = 11.sp,
                             maxLines = 1,
@@ -247,7 +251,9 @@ fun SylverOptimizerScreen(
                     )
                 ) {
                     Text(
-                        text = if (viewModel.hasUsageAccess) "⚡ Uso Activo" else "🛡️ Acceso a Uso",
+                        text = stringResource(
+                            if (viewModel.hasUsageAccess) R.string.usage_access_active else R.string.usage_access_grant
+                        ),
                         fontSize = 11.sp,
                         fontWeight = FontWeight.SemiBold
                     )
@@ -279,7 +285,7 @@ fun SylverOptimizerScreen(
                             .padding(horizontal = 11.dp, vertical = 6.dp)
                     ) {
                         Text(
-                            text = "📊 Panel Principal",
+                            text = stringResource(R.string.nav_dashboard),
                             color = dashFg,
                             fontSize = 11.5.sp,
                             fontWeight = FontWeight.SemiBold
@@ -296,7 +302,7 @@ fun SylverOptimizerScreen(
                             .padding(horizontal = 11.dp, vertical = 6.dp)
                     ) {
                         Text(
-                            text = "⚙️ Configuración",
+                            text = stringResource(R.string.nav_settings),
                             color = setFg,
                             fontSize = 11.5.sp,
                             fontWeight = FontWeight.SemiBold
@@ -327,7 +333,7 @@ fun SylverOptimizerScreen(
                         )
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
-                            text = "Auto-RAM (>${currentSettings.autoOptimizeThresholdPercent}%)",
+                            text = formattedStringResource(R.string.auto_ram_toggle, currentSettings.autoOptimizeThresholdPercent),
                             color = activeTheme.textPrimary,
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Medium
@@ -396,7 +402,7 @@ fun SylverOptimizerScreen(
             textContentColor = activeTheme.textSecondary,
             title = {
                 Text(
-                    text = "📱 INFORMACIÓN DEL PROCESADOR / SoC",
+                    text = stringResource(R.string.cpu_dialog_title),
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Bold
                 )
@@ -411,14 +417,21 @@ fun SylverOptimizerScreen(
                     )
                     Spacer(modifier = Modifier.height(6.dp))
                     Text(
-                        text = "${viewModel.logicalCores} Núcleos Lógicos • Arquitectura ${viewModel.deviceArchitecture}",
+                        text = formattedStringResource(
+                            R.string.cpu_dialog_details,
+                            viewModel.logicalCores,
+                            viewModel.deviceArchitecture
+                        ),
                         color = activeTheme.accentSecondary,
                         fontSize = 13.sp,
                         fontWeight = FontWeight.SemiBold
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
-                        text = "Temperatura de la batería: " + formatBatteryTemperature(snapshot.batteryTempCelsius),
+                        text = formattedStringResource(
+                            R.string.cpu_dialog_battery,
+                            formatBatteryTemperature(snapshot.batteryTempCelsius)
+                        ),
                         color = activeTheme.textSecondary,
                         fontSize = 12.sp
                     )
@@ -427,7 +440,7 @@ fun SylverOptimizerScreen(
             confirmButton = {
                 TextButton(onClick = { showCpuInfoDialog = false }) {
                     Text(
-                        text = "Cerrar",
+                        text = stringResource(R.string.dialog_close),
                         color = activeTheme.accentPrimary,
                         fontWeight = FontWeight.Bold
                     )
@@ -471,31 +484,16 @@ private fun DashboardContent(
 
     // "—" si una lectura falla en un dispositivo legible; "N/D" si el dispositivo no deja leer cpufreq
     val cpuFrequencyText = snapshot.cpuFrequencyPercent?.let { String.format(Locale.US, "%.0f%%", it) }
-        ?: if (cpuFrequencyReadable) "—" else "N/D"
+        ?: if (cpuFrequencyReadable) "—" else stringResource(R.string.not_available)
 
     // El estado se basa solo en la RAM: una frecuencia alta no equivale a carga alta
     val (healthDotColor, healthTitle) = when {
         snapshot.ramUsagePercent >= 85.0 ->
-            ColorCriticalRed to String.format(
-                Locale.US,
-                "Estado del Sistema: Carga Elevada (RAM %.0f%% • Frec. CPU %s)",
-                snapshot.ramUsagePercent,
-                cpuFrequencyText
-            )
+            ColorCriticalRed to formattedStringResource(R.string.health_high, snapshot.ramUsagePercent, cpuFrequencyText)
         snapshot.ramUsagePercent >= 68.0 ->
-            ColorWarningAmber to String.format(
-                Locale.US,
-                "Estado del Sistema: Carga Moderada (RAM %.0f%% • Frec. CPU %s)",
-                snapshot.ramUsagePercent,
-                cpuFrequencyText
-            )
+            ColorWarningAmber to formattedStringResource(R.string.health_moderate, snapshot.ramUsagePercent, cpuFrequencyText)
         else ->
-            theme.accentPrimary to String.format(
-                Locale.US,
-                "Estado del Sistema: Rendimiento Óptimo (RAM %.0f%% • Frec. CPU %s)",
-                snapshot.ramUsagePercent,
-                cpuFrequencyText
-            )
+            theme.accentPrimary to formattedStringResource(R.string.health_optimal, snapshot.ramUsagePercent, cpuFrequencyText)
     }
 
     Column(
@@ -553,7 +551,7 @@ private fun DashboardContent(
                         .padding(horizontal = 12.dp, vertical = 6.dp)
                 ) {
                     Text(
-                        text = "RAM LIBERADA (SESIÓN)",
+                        text = stringResource(R.string.session_ram_freed),
                         color = theme.textSecondary,
                         fontSize = 9.5.sp,
                         fontWeight = FontWeight.Bold
@@ -575,7 +573,7 @@ private fun DashboardContent(
                         .padding(horizontal = 12.dp, vertical = 6.dp)
                 ) {
                     Text(
-                        text = "CACHÉ LIMPIADA (SESIÓN)",
+                        text = stringResource(R.string.session_cache_cleaned),
                         color = theme.textSecondary,
                         fontSize = 9.5.sp,
                         fontWeight = FontWeight.Bold
@@ -604,11 +602,13 @@ private fun DashboardContent(
             ) {
                 Text(
                     // En Android 14+ la acción útil es el gestor de almacenamiento del sistema
-                    text = when {
-                        !canCloseOtherApps -> "📦 LIBERAR ESPACIO (ANDROID)"
-                        isBusyOptimizing -> "⏳ OPTIMIZANDO SISTEMA..."
-                        else -> "🚀 OPTIMIZAR TODO (1-CLIC)"
-                    },
+                    text = stringResource(
+                        when {
+                            !canCloseOtherApps -> R.string.one_click_free_space
+                            isBusyOptimizing -> R.string.one_click_busy
+                            else -> R.string.one_click_button
+                        }
+                    ),
                     fontSize = 13.5.sp,
                     fontWeight = FontWeight.Bold
                 )
@@ -632,13 +632,13 @@ private fun DashboardContent(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "MEMORIA RAM FÍSICA & CACHÉ",
+                    text = stringResource(R.string.ram_card_title),
                     color = theme.textSecondary,
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Bold
                 )
                 Text(
-                    text = String.format(Locale.US, "%.1f GB Totales", snapshot.totalRamGb),
+                    text = formattedStringResource(R.string.ram_total, snapshot.totalRamGb),
                     color = theme.accentPrimary,
                     fontSize = 12.sp,
                     fontWeight = FontWeight.SemiBold
@@ -669,7 +669,7 @@ private fun DashboardContent(
                 Spacer(modifier = Modifier.width(12.dp))
 
                 RealTimeAreaChart(
-                    title = "Historial RAM (60s)",
+                    title = stringResource(R.string.ram_history),
                     values = ramHistory,
                     lineColor = theme.accentPrimary,
                     areaColor = theme.accentPrimary.copy(alpha = 0.18f),
@@ -687,28 +687,28 @@ private fun DashboardContent(
                 horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 MetricDetailTile(
-                    label = "En Uso",
+                    label = stringResource(R.string.ram_in_use),
                     value = String.format(Locale.US, "%.2f GB", snapshot.usedRamGb),
                     valueColor = theme.textPrimary,
                     theme = theme,
                     modifier = Modifier.weight(1f)
                 )
                 MetricDetailTile(
-                    label = "Disponible",
+                    label = stringResource(R.string.ram_available),
                     value = String.format(Locale.US, "%.2f GB", snapshot.availableRamGb),
                     valueColor = theme.accentPrimary,
                     theme = theme,
                     modifier = Modifier.weight(1f)
                 )
                 MetricDetailTile(
-                    label = "Caché Kernel",
+                    label = stringResource(R.string.ram_kernel_cache),
                     value = String.format(Locale.US, "%.2f GB", snapshot.systemCacheGb),
                     valueColor = theme.accentSecondary,
                     theme = theme,
                     modifier = Modifier.weight(1f)
                 )
                 MetricDetailTile(
-                    label = "Swap / ZRAM",
+                    label = stringResource(R.string.ram_swap),
                     value = String.format(
                         Locale.US,
                         "%.1f / %.1f GB",
@@ -740,7 +740,7 @@ private fun DashboardContent(
                         )
                     ) {
                         Text(
-                            text = "🧹 Liberar RAM (2º Plano)",
+                            text = stringResource(R.string.release_ram_button),
                             fontSize = 11.5.sp,
                             fontWeight = FontWeight.SemiBold,
                             maxLines = 1,
@@ -760,7 +760,7 @@ private fun DashboardContent(
                         )
                     ) {
                         Text(
-                            text = "⚡ Purgar Caché RAM",
+                            text = stringResource(R.string.purge_ram_cache_button),
                             fontSize = 11.5.sp,
                             fontWeight = FontWeight.SemiBold,
                             maxLines = 1,
@@ -771,16 +771,13 @@ private fun DashboardContent(
 
                 Spacer(modifier = Modifier.height(6.dp))
                 Text(
-                    text = "Cerrar apps en 2º plano las obliga a arrancar desde cero la próxima vez: " +
-                        "suele gastar más CPU y batería que dejar que Android las administre.",
+                    text = stringResource(R.string.close_apps_warning),
                     color = theme.textMuted,
                     fontSize = 10.5.sp
                 )
             } else {
                 Text(
-                    text = "Android 14 o superior no permite que una app cierre procesos de otras apps: " +
-                        "el sistema libera la RAM cuando la necesita. Para cerrar una app, usa 'Ajustes' " +
-                        "en la lista de apps.",
+                    text = stringResource(R.string.android14_ram_note),
                     color = theme.textMuted,
                     fontSize = 11.sp
                 )
@@ -804,7 +801,7 @@ private fun DashboardContent(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "PROCESADOR (CPU / SoC) & CACHÉ DE LA APP",
+                    text = stringResource(R.string.cpu_card_title),
                     color = theme.textSecondary,
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Bold,
@@ -839,7 +836,7 @@ private fun DashboardContent(
                 CircularMetricGauge(
                     percent = snapshot.cpuFrequencyPercent ?: 0.0,
                     primaryText = cpuFrequencyText,
-                    secondaryText = "de frec. máx.",
+                    secondaryText = stringResource(R.string.cpu_gauge_subtitle),
                     arcColor = theme.accentSecondary,
                     trackColor = theme.subCardBorder,
                     textPrimary = theme.textPrimary,
@@ -849,7 +846,7 @@ private fun DashboardContent(
                 Spacer(modifier = Modifier.width(12.dp))
 
                 RealTimeAreaChart(
-                    title = "Frecuencia media CPU (60s)",
+                    title = stringResource(R.string.cpu_history),
                     values = cpuHistory,
                     lineColor = theme.accentSecondary,
                     areaColor = theme.accentSecondary.copy(alpha = 0.18f),
@@ -857,7 +854,7 @@ private fun DashboardContent(
                     subCardBorder = theme.subCardBorder,
                     textMuted = theme.textMuted,
                     modifier = Modifier.weight(1f),
-                    unavailableText = if (cpuFrequencyReadable) null else "No disponible en este dispositivo"
+                    unavailableText = if (cpuFrequencyReadable) null else stringResource(R.string.cpu_unavailable)
                 )
             }
 
@@ -868,21 +865,21 @@ private fun DashboardContent(
                 horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 MetricDetailTile(
-                    label = "Núcleos",
+                    label = stringResource(R.string.cpu_cores),
                     value = logicalCores.toString(),
                     valueColor = theme.accentSecondary,
                     theme = theme,
                     modifier = Modifier.weight(1f)
                 )
                 MetricDetailTile(
-                    label = "Temp. Batería",
+                    label = stringResource(R.string.battery_temp_label),
                     value = formatBatteryTemperature(snapshot.batteryTempCelsius),
                     valueColor = theme.textPrimary,
                     theme = theme,
                     modifier = Modifier.weight(1f)
                 )
                 MetricDetailTile(
-                    label = "Caché App",
+                    label = stringResource(R.string.app_cache_label),
                     value = diskCacheSizeText,
                     valueColor = ColorWarningAmber,
                     theme = theme,
@@ -907,7 +904,7 @@ private fun DashboardContent(
                     )
                 ) {
                     Text(
-                        text = "🔍 Analizar",
+                        text = stringResource(R.string.scan_button),
                         fontSize = 11.5.sp,
                         fontWeight = FontWeight.SemiBold
                     )
@@ -925,7 +922,7 @@ private fun DashboardContent(
                     )
                 ) {
                     Text(
-                        text = "🗑️ Limpiar caché de la app",
+                        text = stringResource(R.string.clean_app_cache_button),
                         fontSize = 11.5.sp,
                         fontWeight = FontWeight.SemiBold,
                         maxLines = 1,
@@ -936,8 +933,7 @@ private fun DashboardContent(
 
             Spacer(modifier = Modifier.height(6.dp))
             Text(
-                text = "Android no permite que una app borre la caché de otras apps. " +
-                    "Para liberar espacio en todo el teléfono, usa el gestor de almacenamiento de Android.",
+                text = stringResource(R.string.cache_note),
                 color = theme.textMuted,
                 fontSize = 10.5.sp
             )
@@ -956,7 +952,7 @@ private fun DashboardContent(
                     )
                 ) {
                     Text(
-                        text = "📦 Liberar espacio (Ajustes de Android)",
+                        text = stringResource(R.string.open_storage_button),
                         fontSize = 11.5.sp,
                         fontWeight = FontWeight.SemiBold
                     )
@@ -982,17 +978,15 @@ private fun DashboardContent(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "APPS USADAS RECIENTEMENTE (${SystemMonitorService.RECENT_WINDOW_HOURS} h)",
+                        text = formattedStringResource(R.string.recent_apps_title, SystemMonitorService.RECENT_WINDOW_HOURS),
                         color = theme.textSecondary,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold
                     )
                     Text(
-                        text = if (canCloseOtherApps) {
-                            "Toca 'Liberar' para pedir el cierre de los procesos en 2º plano de una app"
-                        } else {
-                            "Toca 'Ajustes' para abrir la app en los Ajustes del sistema y forzar su detención"
-                        },
+                        text = stringResource(
+                            if (canCloseOtherApps) R.string.recent_apps_hint_release else R.string.recent_apps_hint_settings
+                        ),
                         color = theme.textMuted,
                         fontSize = 10.5.sp
                     )
@@ -1011,7 +1005,7 @@ private fun DashboardContent(
                     )
                 ) {
                     Text(
-                        text = "🔄 Actualizar",
+                        text = stringResource(R.string.refresh_button),
                         fontSize = 12.sp,
                         fontWeight = FontWeight.SemiBold
                     )
@@ -1023,10 +1017,9 @@ private fun DashboardContent(
             if (topProcesses.isEmpty()) {
                 Text(
                     text = if (hasUsageAccess) {
-                        "No se usaron otras apps en las últimas ${SystemMonitorService.RECENT_WINDOW_HOURS} h."
+                        formattedStringResource(R.string.recent_apps_empty, SystemMonitorService.RECENT_WINDOW_HOURS)
                     } else {
-                        "Concede 'Acceso a Uso' (botón de arriba a la derecha) para ver las apps usadas " +
-                            "recientemente. Android no permite ver cuánta RAM usa cada app."
+                        stringResource(R.string.recent_apps_no_access)
                     },
                     color = theme.textMuted,
                     fontSize = 12.sp,
@@ -1099,7 +1092,9 @@ private fun DashboardContent(
                                     )
                                 ) {
                                     Text(
-                                        text = if (canCloseOtherApps) "Liberar" else "Ajustes",
+                                        text = stringResource(
+                                            if (canCloseOtherApps) R.string.app_release_button else R.string.app_settings_button
+                                        ),
                                         fontSize = 12.5.sp,
                                         fontWeight = FontWeight.SemiBold
                                     )
@@ -1128,7 +1123,7 @@ private fun DashboardContent(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "REGISTRO DE OPTIMIZACIÓN Y EVENTOS",
+                    text = stringResource(R.string.log_title),
                     color = theme.textSecondary,
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Bold
@@ -1144,7 +1139,7 @@ private fun DashboardContent(
                     )
                 ) {
                     Text(
-                        text = "Limpiar Log",
+                        text = stringResource(R.string.clear_log_button),
                         fontSize = 11.sp,
                         fontWeight = FontWeight.SemiBold
                     )
@@ -1190,6 +1185,7 @@ private fun SettingsContent(
     onBackToDashboard: () -> Unit
 ) {
     val scrollState = rememberScrollState()
+    val context = LocalContext.current
 
     Column(
         modifier = Modifier
@@ -1207,14 +1203,14 @@ private fun SettingsContent(
                 .padding(16.dp)
         ) {
             Text(
-                text = "⚙️ Configuración de SylverOptimizer",
+                text = stringResource(R.string.settings_title),
                 color = activeTheme.textPrimary,
                 fontSize = 16.sp,
                 fontWeight = FontWeight.Bold
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
-                text = "Elige entre los 8 temas de color en tiempo real y personaliza el comportamiento del optimizador. Los cambios se guardan automáticamente.",
+                text = stringResource(R.string.settings_description),
                 color = activeTheme.textSecondary,
                 fontSize = 12.sp
             )
@@ -1234,7 +1230,7 @@ private fun SettingsContent(
                     )
                 ) {
                     Text(
-                        text = "🔄 Restaurar",
+                        text = stringResource(R.string.settings_reset),
                         fontSize = 12.sp,
                         fontWeight = FontWeight.SemiBold
                     )
@@ -1250,7 +1246,7 @@ private fun SettingsContent(
                     )
                 ) {
                     Text(
-                        text = "← Volver al Panel",
+                        text = stringResource(R.string.settings_back),
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold
                     )
@@ -1274,19 +1270,19 @@ private fun SettingsContent(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "🎨 TEMAS DE COLOR Y APARIENCIA VISUAL",
+                        text = stringResource(R.string.themes_title),
                         color = activeTheme.textSecondary,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold
                     )
                     Text(
-                        text = "Toca cualquier paleta para cambiar el aspecto visual al instante.",
+                        text = stringResource(R.string.themes_hint),
                         color = activeTheme.textMuted,
                         fontSize = 11.sp
                     )
                 }
                 Text(
-                    text = "Activo: ${activeTheme.name}",
+                    text = formattedStringResource(R.string.themes_active, stringResource(activeTheme.nameRes)),
                     color = activeTheme.accentPrimary,
                     fontSize = 11.5.sp,
                     fontWeight = FontWeight.Bold
@@ -1330,7 +1326,7 @@ private fun SettingsContent(
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 Text(
-                    text = "🧠 AUTOMATIZACIÓN Y OPTIMIZACIÓN DE RAM",
+                    text = stringResource(R.string.auto_section_title),
                     color = activeTheme.textSecondary,
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Bold
@@ -1348,9 +1344,12 @@ private fun SettingsContent(
                             onUpdateSettings(
                                 currentSettings.copy(autoOptimizeEnabled = next),
                                 if (next) {
-                                    "[Configuración] Auto-optimización de RAM activada (>${currentSettings.autoOptimizeThresholdPercent}%)."
+                                    context.formatString(
+                                        R.string.settings_log_auto_on,
+                                        currentSettings.autoOptimizeThresholdPercent
+                                    )
                                 } else {
-                                    "[Configuración] Auto-optimización de RAM desactivada."
+                                    context.getString(R.string.settings_log_auto_off)
                                 }
                             )
                         }
@@ -1369,7 +1368,7 @@ private fun SettingsContent(
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
-                            text = "Liberar RAM automáticamente cuando supere el umbral",
+                            text = stringResource(R.string.auto_enable),
                             color = activeTheme.textPrimary,
                             fontSize = 13.sp,
                             fontWeight = FontWeight.SemiBold
@@ -1377,10 +1376,7 @@ private fun SettingsContent(
                     }
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
-                        text = "Pide el cierre de procesos en segundo plano cuando la RAM supera el umbral. Tras cada " +
-                            "solicitud espera a que la RAM baje 5 puntos del umbral y, si no sirve, alarga la espera " +
-                            "(de 60 s hasta 30 min). Cerrar apps las obliga a arrancar desde cero, lo que suele gastar " +
-                            "más CPU y batería.",
+                        text = stringResource(R.string.auto_description),
                         color = activeTheme.textSecondary,
                         fontSize = 11.5.sp
                     )
@@ -1400,7 +1396,7 @@ private fun SettingsContent(
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Text(
-                            text = "Umbral de disparo de uso de RAM:",
+                            text = stringResource(R.string.threshold_label),
                             color = activeTheme.textPrimary,
                             fontSize = 12.5.sp
                         )
@@ -1436,9 +1432,9 @@ private fun SettingsContent(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Text("65% (Agresivo)", color = activeTheme.textMuted, fontSize = 10.sp)
-                        Text("85% (Recomendado)", color = activeTheme.textMuted, fontSize = 10.sp)
-                        Text("95% (Conservador)", color = activeTheme.textMuted, fontSize = 10.sp)
+                        Text(stringResource(R.string.threshold_aggressive), color = activeTheme.textMuted, fontSize = 10.sp)
+                        Text(stringResource(R.string.threshold_recommended), color = activeTheme.textMuted, fontSize = 10.sp)
+                        Text(stringResource(R.string.threshold_conservative), color = activeTheme.textMuted, fontSize = 10.sp)
                     }
                 }
 
@@ -1471,7 +1467,7 @@ private fun SettingsContent(
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
-                            text = "Purgar Caché de RAM en espera al usar 'Optimizar Todo (1-Clic)'",
+                            text = stringResource(R.string.purge_on_one_click),
                             color = activeTheme.textPrimary,
                             fontSize = 13.sp,
                             fontWeight = FontWeight.SemiBold
@@ -1492,7 +1488,7 @@ private fun SettingsContent(
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             Text(
-                text = "⚡ MONITOREO EN TIEMPO REAL",
+                text = stringResource(R.string.monitoring_title),
                 color = activeTheme.textSecondary,
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Bold
@@ -1508,7 +1504,7 @@ private fun SettingsContent(
                     .padding(12.dp)
             ) {
                 Text(
-                    text = "Frecuencia de actualización de gráficos y telemetría:",
+                    text = stringResource(R.string.interval_label),
                     color = activeTheme.textPrimary,
                     fontSize = 12.5.sp
                 )
@@ -1528,11 +1524,7 @@ private fun SettingsContent(
                             onClick = {
                                 onUpdateSettings(
                                     currentSettings.copy(telemetryIntervalMs = ms),
-                                    String.format(
-                                        Locale.US,
-                                        "[Configuración] Intervalo del monitor ajustado a %.1fs.",
-                                        ms / 1000.0
-                                    )
+                                    context.formatString(R.string.settings_log_interval, ms / 1000.0)
                                 )
                             },
                             modifier = Modifier.weight(1f),

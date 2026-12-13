@@ -4,6 +4,7 @@ using System.Diagnostics;
 using System.Linq;
 using System.Runtime.InteropServices;
 using Microsoft.Win32;
+using SylverOptimizer.Resources;
 
 namespace SylverOptimizer.Services;
 
@@ -61,7 +62,7 @@ public sealed class SystemMonitorService : ISystemMonitor
             // Fallback silencioso si el registro no es accesible
         }
 
-        return $"Procesador Windows ({Environment.ProcessorCount} núcleos lógicos)";
+        return string.Format(Strings.Cpu_FallbackNameFormat, Environment.ProcessorCount);
     }
 
     private void InitializeCpuTimes()

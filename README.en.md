@@ -5,7 +5,7 @@
 
 Real-time hardware telemetry suite with **100% native** versions for **Windows 10/11 (`C# / WPF / .NET 10`)** and **Android (`Kotlin / Jetpack Compose`)**. It monitors RAM and CPU, frees memory from other processes where the operating system allows it, and cleans temporary files, using only official operating system APIs.
 
-> ℹ️ **Worth knowing:** Windows and Android already manage memory on their own. "Cached" or "standby" memory counts as available and is reused when needed, so freeing it rarely makes a device faster. The figures SylverOptimizer shows are real measurements; when something cannot be measured, it says so (for example, with `N/D`).
+> ℹ️ **Worth knowing:** Windows and Android already manage memory on their own. "Cached" or "standby" memory counts as available and is reused when needed, so freeing it rarely makes a device faster. The figures SylverOptimizer shows are real measurements; when something cannot be measured, it says so (for example, with `N/A`).
 
 ## 📦 Direct Installation (Windows x64 & Android APK)
 
@@ -20,11 +20,11 @@ You can download and install both versions directly from the official **GitHub R
 - **Real-Time Monitoring:**
   - Circular gauges and 60-second history charts for **RAM** and **CPU** on both platforms.
   - **On Windows:** breakdown of *In Use*, *Available*, *Cache / Standby* and *Commit (Pagefile)*; CPU usage via `GetSystemTimes` (`kernel32.dll`), processes, threads and handles.
-  - **On Android:** readings from `ActivityManager.MemoryInfo` and `/proc/meminfo` (*In Use*, *Available*, *Kernel Cache* and *Swap / ZRAM*), cores, SoC model and battery temperature. The processor gauge shows the **average frequency** of the cores relative to their maximum, not CPU usage: since Android 8 apps cannot read real CPU usage. If the device blocks that reading, it shows `N/D`.
+  - **On Android:** readings from `ActivityManager.MemoryInfo` and `/proc/meminfo` (*In Use*, *Available*, *Kernel Cache* and *Swap / ZRAM*), cores, SoC model and battery temperature. The processor gauge shows the **average frequency** of the cores relative to their maximum, not CPU usage: since Android 8 apps cannot read real CPU usage. If the device blocks that reading, it shows `N/A`.
 - **RAM Freeing:**
   - **On Windows:** trims process *Working Sets* with `EmptyWorkingSet`, or with a single kernel call (`MemoryEmptyWorkingSets`) when running as Administrator; also per process. It reports how much available memory increased, measured before and after. Trimmed pages are loaded again when a program needs them.
   - **On Android 13 and below:** asks Android to close background processes (`killBackgroundProcesses`), globally or per app, and shows the available memory gained. Closing apps forces them to start from scratch, which usually costs more CPU and battery.
-  - **On Android 14 and above:** the system does not let an app close other apps' processes. Those actions are hidden; instead, each app's **Ajustes** (Settings) button opens its system page so you can force-stop it manually.
+  - **On Android 14 and above:** the system does not let an app close other apps' processes. Those actions are hidden; instead, each app's **Settings** button opens its system page so you can force-stop it manually.
 - **Standby List Purge (Windows only, Administrator):** empties the kernel standby cache with `NtSetSystemInformation`. **Not recommended**: it is Windows' disk cache and emptying it forces data to be reread from disk. It is off by default in one-click.
 - **Temporary File Cleanup:**
   - **On Windows:** in `%TEMP%`, `C:\Windows\Temp` (requires Administrator) and the thumbnail cache (`thumbcache_*.db`), deletes only files **older than 7 days**. It keeps files in use and read-only files, never follows junctions or symlinks, and does not touch `C:\Windows\Prefetch`. Optionally flushes the DNS cache (`ipconfig /flushdns`).
@@ -32,6 +32,7 @@ You can download and install both versions directly from the official **GitHub R
 - **Recently used apps (Android):** with the *Usage Access* permission, lists the apps used in the last 12 hours and how long ago each was last used. Android does not let an app see how much RAM each app uses.
 - **Auto-Optimization:** frees RAM automatically when usage exceeds a configurable threshold (**65% – 95%**, **85%** by default). After each trim it waits until RAM drops 5 points below the threshold and, if trimming does not help, lengthens the wait from 60 seconds up to 30 minutes. On Android it only exists on version 13 and below.
 - **Settings & 8 Color Themes:** *Emerald Cyber*, *Arctic Ocean*, *Amethyst Neon*, *Crimson Gaming*, *Solar Amber*, *Crystal Light Mode*, *Dark Gray* and *Light Gray*, identical on both platforms. Settings are saved in `%LocalAppData%\SylverOptimizer\settings.json` (Windows) and `SharedPreferences` (Android).
+- **English & Spanish interface:** both apps follow the system language: English when Windows or Android is set to English, and Spanish for Spanish or any other language.
 - **On Windows**, the app opens only once per session (running it again brings the existing window to the front) and logs unexpected errors to `%LocalAppData%\SylverOptimizer\errors.log`.
 
 ## 🛠️ Building from Source
@@ -70,12 +71,14 @@ cd android
   - `windows/Assets/app.ico` — Windows application and installer icon.
   - `windows/Installer/SylverOptimizer.iss` — Inno Setup 6 installer script (distributed via [GitHub Releases](https://github.com/santiagodelamora/SylverOptimizer_Crossplatform_Application/releases)).
   - `windows/Services/` — Windows services (`NativeMethods.cs`, `SystemMonitorService.cs`, `OptimizerService.cs`, `AppSettingsService.cs`, `AutoOptimizePolicy.cs`, `ErrorLog.cs`, `SingleInstanceGuard.cs`) and their interfaces (`ServiceContracts.cs`).
+  - `windows/Resources/Strings.resx` / `Strings.en.resx` — UI texts in Spanish (default language) and English; the `Strings` class is generated at build time.
   - `windows/ViewModels/DashboardViewModel.cs` — Dashboard state and logic (telemetry, actions, auto-optimization, log), with no WPF dependencies.
   - `windows/MainWindow.xaml` / `windows/MainWindow.xaml.cs` — WPF GUI for Windows 10/11: renders the ViewModel state and applies the themes.
   - `windows/SylverOptimizer.Tests/` — Unit tests (xUnit).
 - `android/` — Native Android application written in **Kotlin + Jetpack Compose**:
   - `android/app/src/main/java/com/sylveroptimizer/android/services/` — Android services (`SystemMonitorService.kt`, `OptimizerService.kt`, `AppSettingsService.kt`, `AutoOptimizePolicy.kt`, `ProcMemInfo.kt`) and their interfaces (`ServiceContracts.kt`).
   - `android/app/src/main/java/com/sylveroptimizer/android/ui/` — Jetpack Compose UI with circular gauges, 60s charts and the 8 color themes (`SylverOptimizerScreen.kt`, `TelemetryWidgets.kt`); state and logic live in `SylverOptimizerViewModel.kt`.
+  - `android/app/src/main/res/values/strings.xml` / `values-en/strings.xml` — UI texts in Spanish (default language) and English.
   - `android/app/src/test/` — Unit tests (JUnit).
 - [`LICENSE`](./LICENSE) — **GNU General Public License v3.0 (GPLv3)** free software license.
 

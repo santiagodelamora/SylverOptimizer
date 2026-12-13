@@ -32,10 +32,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.sylveroptimizer.android.R
 import com.sylveroptimizer.android.services.ColorThemeDefinition
 
 val ColorWarningAmber = Color(0xFFFFB300)
@@ -247,7 +249,7 @@ fun ThemePreviewCard(
     modifier: Modifier = Modifier
 ) {
     val borderColor = if (isSelected) themeItem.accentPrimary else themeItem.cardBorder
-    val statusText = if (isSelected) "✓ TEMA ACTIVO" else "Aplicar este tema"
+    val statusText = stringResource(if (isSelected) R.string.theme_status_active else R.string.theme_status_apply)
     val statusColor = if (isSelected) themeItem.accentPrimary else themeItem.textSecondary
 
     Surface(
@@ -265,7 +267,7 @@ fun ThemePreviewCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = themeItem.name,
+                    text = stringResource(themeItem.nameRes),
                     color = themeItem.textPrimary,
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Bold,
@@ -282,7 +284,7 @@ fun ThemePreviewCard(
                         .padding(horizontal = 6.dp, vertical = 2.dp)
                 ) {
                     Text(
-                        text = themeItem.badgeText,
+                        text = stringResource(themeItem.badgeRes),
                         color = themeItem.accentPrimary,
                         fontSize = 10.sp,
                         fontWeight = FontWeight.SemiBold
@@ -355,7 +357,7 @@ fun ThemePreviewCard(
             Spacer(modifier = Modifier.height(6.dp))
 
             Text(
-                text = themeItem.subtitle,
+                text = stringResource(themeItem.subtitleRes),
                 color = themeItem.textSecondary,
                 fontSize = 11.sp,
                 minLines = 2,

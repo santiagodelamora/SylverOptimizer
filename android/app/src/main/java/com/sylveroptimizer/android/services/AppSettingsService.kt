@@ -1,7 +1,9 @@
 package com.sylveroptimizer.android.services
 
 import android.content.Context
+import androidx.annotation.StringRes
 import androidx.compose.ui.graphics.Color
+import com.sylveroptimizer.android.R
 
 data class AppSettingsData(
     var themeId: String = "EmeraldCyber",
@@ -11,11 +13,15 @@ data class AppSettingsData(
     var purgeCachedAppsOnOneClick: Boolean = true
 )
 
+/**
+ * Color theme. [id] is the value saved in SharedPreferences and is never translated; the name, description
+ * and badge are res/values/strings.xml texts that the screen shows in the system language.
+ */
 data class ColorThemeDefinition(
     val id: String,
-    val name: String,
-    val subtitle: String,
-    val badgeText: String,
+    @StringRes val nameRes: Int,
+    @StringRes val subtitleRes: Int,
+    @StringRes val badgeRes: Int,
     val windowBg: Color,
     val cardBg: Color,
     val cardBorder: Color,
@@ -121,9 +127,9 @@ class AppSettingsService(context: Context) : SettingsStore {
         private fun buildThemes(): List<ColorThemeDefinition> = listOf(
             ColorThemeDefinition(
                 id = "EmeraldCyber",
-                name = "Esmeralda Cyber",
-                subtitle = "Oscuro profundo con acentos verde neón y azul cian estilo AVG Cleaner.",
-                badgeText = "Predeterminado",
+                nameRes = R.string.theme_emerald_cyber_name,
+                subtitleRes = R.string.theme_emerald_cyber_subtitle,
+                badgeRes = R.string.theme_emerald_cyber_badge,
                 windowBg = hex("#0D1117"),
                 cardBg = hex("#161B22"),
                 cardBorder = hex("#262C36"),
@@ -151,9 +157,9 @@ class AppSettingsService(context: Context) : SettingsStore {
             ),
             ColorThemeDefinition(
                 id = "ArcticOcean",
-                name = "Océano Ártico",
-                subtitle = "Azul marino profundo con acentos turquesa eléctrico y azul zafiro.",
-                badgeText = "Azul / Cian",
+                nameRes = R.string.theme_arctic_ocean_name,
+                subtitleRes = R.string.theme_arctic_ocean_subtitle,
+                badgeRes = R.string.theme_arctic_ocean_badge,
                 windowBg = hex("#09111E"),
                 cardBg = hex("#111C2D"),
                 cardBorder = hex("#1F314D"),
@@ -181,9 +187,9 @@ class AppSettingsService(context: Context) : SettingsStore {
             ),
             ColorThemeDefinition(
                 id = "AmethystNeon",
-                name = "Amatista Neón",
-                subtitle = "Estética synthwave violeta oscuro con acentos púrpura neón y magenta.",
-                badgeText = "Púrpura / Synth",
+                nameRes = R.string.theme_amethyst_neon_name,
+                subtitleRes = R.string.theme_amethyst_neon_subtitle,
+                badgeRes = R.string.theme_amethyst_neon_badge,
                 windowBg = hex("#0F0B18"),
                 cardBg = hex("#181226"),
                 cardBorder = hex("#2D2246"),
@@ -211,9 +217,9 @@ class AppSettingsService(context: Context) : SettingsStore {
             ),
             ColorThemeDefinition(
                 id = "CrimsonGaming",
-                name = "Carmesí Gaming",
-                subtitle = "Alto contraste en negro obsidiana con acentos rojo rubí y naranja.",
-                badgeText = "Rojo / Gaming",
+                nameRes = R.string.theme_crimson_gaming_name,
+                subtitleRes = R.string.theme_crimson_gaming_subtitle,
+                badgeRes = R.string.theme_crimson_gaming_badge,
                 windowBg = hex("#110B0D"),
                 cardBg = hex("#1C1215"),
                 cardBorder = hex("#362026"),
@@ -241,9 +247,9 @@ class AppSettingsService(context: Context) : SettingsStore {
             ),
             ColorThemeDefinition(
                 id = "SolarAmber",
-                name = "Solar Dorado",
-                subtitle = "Carbón titanio con elegantes acentos en oro cálido y ámbar brillante.",
-                badgeText = "Ámbar / Oro",
+                nameRes = R.string.theme_solar_amber_name,
+                subtitleRes = R.string.theme_solar_amber_subtitle,
+                badgeRes = R.string.theme_solar_amber_badge,
                 windowBg = hex("#12110E"),
                 cardBg = hex("#1C1915"),
                 cardBorder = hex("#332D24"),
@@ -271,9 +277,9 @@ class AppSettingsService(context: Context) : SettingsStore {
             ),
             ColorThemeDefinition(
                 id = "NordicLight",
-                name = "Modo Claro Cristal",
-                subtitle = "Interfaz clara y luminosa con verde esmeralda y azul.",
-                badgeText = "Modo Claro",
+                nameRes = R.string.theme_nordic_light_name,
+                subtitleRes = R.string.theme_nordic_light_subtitle,
+                badgeRes = R.string.theme_nordic_light_badge,
                 windowBg = hex("#F2F5F9"),
                 cardBg = hex("#FFFFFF"),
                 cardBorder = hex("#D5DFEC"),
@@ -301,9 +307,9 @@ class AppSettingsService(context: Context) : SettingsStore {
             ),
             ColorThemeDefinition(
                 id = "DarkGray",
-                name = "Gris Oscuro",
-                subtitle = "Tonos grafito y pizarra neutros con acentos plata brillante y acero.",
-                badgeText = "Gris / Grafito",
+                nameRes = R.string.theme_dark_gray_name,
+                subtitleRes = R.string.theme_dark_gray_subtitle,
+                badgeRes = R.string.theme_dark_gray_badge,
                 windowBg = hex("#1E1F22"),
                 cardBg = hex("#2B2D31"),
                 cardBorder = hex("#3F4248"),
@@ -331,9 +337,9 @@ class AppSettingsService(context: Context) : SettingsStore {
             ),
             ColorThemeDefinition(
                 id = "LightGray",
-                name = "Gris Claro",
-                subtitle = "Interfaz en tonos gris perla y aluminio suave de bajo cansancio visual.",
-                badgeText = "Gris / Plata",
+                nameRes = R.string.theme_light_gray_name,
+                subtitleRes = R.string.theme_light_gray_subtitle,
+                badgeRes = R.string.theme_light_gray_badge,
                 windowBg = hex("#D8DCE3"),
                 cardBg = hex("#E6E9EF"),
                 cardBorder = hex("#BFC6D1"),

@@ -5,6 +5,7 @@ using System.IO;
 using System.Security.Principal;
 using System.Threading.Tasks;
 using Microsoft.Win32.SafeHandles;
+using SylverOptimizer.Resources;
 
 namespace SylverOptimizer.Services;
 
@@ -179,8 +180,8 @@ public sealed class OptimizerService : IRamOptimizer
             double availGainMb = BytesGainToMb(availBefore, availAfter);
 
             string summary = trimmedByKernel
-                ? $"Memoria disponible: +{availGainMb:N1} MB (el kernel recortó los working sets de todos los procesos)."
-                : $"Memoria disponible: +{availGainMb:N1} MB ({trimmedCount} procesos recortados, {skippedCount} omitidos por protección o falta de acceso).";
+                ? string.Format(Strings.Ram_ReleasedByKernelFormat, availGainMb)
+                : string.Format(Strings.Ram_ReleasedFormat, availGainMb, trimmedCount, skippedCount);
 
             return new RamOptimizationResult(
                 Success: true,
@@ -303,12 +304,12 @@ public sealed class OptimizerService : IRamOptimizer
                     FreedRamMb: 0,
                     CachePurgedMb: 0,
                     StandbyPurgedKernel: false,
-                    SummaryMessage: "Para vaciar la Standby List del kernel de Windows 11 se requieren permisos de Administrador. Haz clic en 'Elevar a Administrador' arriba a la derecha.");
+                    SummaryMessage: Strings.Standby_NeedsAdmin);
             }
 
             string msg = cachePurgedMb >= 1.0
-                ? $"Standby List vaciada: {cachePurgedMb:N1} MB de caché descartados (memoria disponible: +{availGainMb:N1} MB)."
-                : $"Standby List vaciada: la caché en espera ya estaba casi vacía (memoria disponible: +{availGainMb:N1} MB).";
+                ? string.Format(Strings.Standby_PurgedFormat, cachePurgedMb, availGainMb)
+                : string.Format(Strings.Standby_AlmostEmptyFormat, availGainMb);
 
             return new RamOptimizationResult(
                 Success: true,
@@ -344,7 +345,7 @@ public sealed class OptimizerService : IRamOptimizer
             bool ok = NativeMethods.EmptyWorkingSet(proc.Handle);
             if (!ok)
             {
-                return (false, 0, $"El proceso '{processName}' (PID {pid}) está protegido por el sistema.");
+                return (false, 0, string.Format(Strings.Trim_ProtectedFormat, processName, pid));
             }
 
             proc.Refresh();
@@ -354,11 +355,11 @@ public sealed class OptimizerService : IRamOptimizer
             double wsReducedMb = wsBefore > wsAfter ? (wsBefore - wsAfter) / (1024.0 * 1024.0) : 0.0;
             double availGainMb = BytesGainToMb(availBefore, availAfter);
             return (true, availGainMb,
-                $"Proceso '{processName}' (PID {pid}): working set reducido en {wsReducedMb:N1} MB; memoria disponible +{availGainMb:N1} MB.");
+                string.Format(Strings.Trim_DoneFormat, processName, pid, wsReducedMb, availGainMb));
         }
         catch (Exception ex)
         {
-            return (false, 0, $"No se pudo optimizar '{processName}' (PID {pid}): {ex.Message}");
+            return (false, 0, string.Format(Strings.Trim_FailedFormat, processName, pid, ex.Message));
         }
     }
 
@@ -632,7 +633,7 @@ public sealed class OptimizerService : IRamOptimizer
             return new DiskCacheScanResult(
                 FileCount: count,
                 TotalSizeMb: mb,
-                DetailsMessage: $"Caché detectada: {mb:N1} MB en {count:N0} archivos temporales con más de {MinCleanupAge.TotalDays:N0} días.");
+                DetailsMessage: string.Format(Strings.Cache_ScanResultFormat, mb, count, MinCleanupAge.TotalDays));
         });
     }
 
@@ -718,9 +719,15 @@ public sealed class OptimizerService : IRamOptimizer
             bool dnsFlushed = flushDns && FlushDnsCache();
             double freedMb = tally.FreedBytes / (1024.0 * 1024.0);
 
-            string dnsText = dnsFlushed ? " + Caché DNS vaciada" : "";
-            string msg = $"Caché del sistema limpiada: {freedMb:N1} MB eliminados ({tally.Deleted:N0} archivos borrados, " +
-                $"{tally.InUseSkipped:N0} en uso omitidos, {tally.RecentKept:N0} de menos de {MinCleanupAge.TotalDays:N0} días conservados{dnsText}).";
+            string dnsText = dnsFlushed ? Strings.Cache_DnsFlushedSuffix : "";
+            string msg = string.Format(
+                Strings.Cache_CleanResultFormat,
+                freedMb,
+                tally.Deleted,
+                tally.InUseSkipped,
+                tally.RecentKept,
+                MinCleanupAge.TotalDays,
+                dnsText);
 
             return new DiskCacheCleanResult(
                 FilesDeleted: tally.Deleted,

@@ -7,6 +7,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.sylveroptimizer.android.R
 import com.sylveroptimizer.android.services.AppSettingsData
 import com.sylveroptimizer.android.services.AutoOptimizePolicy
 import com.sylveroptimizer.android.services.ColorThemeDefinition
@@ -45,14 +46,15 @@ internal fun formatSessionCounter(mb: Double): String {
 }
 
 /**
- * Estado y lógica de la pantalla principal: telemetría, acciones de RAM y caché, auto-optimización,
- * ajustes y registro de eventos. La pantalla de Compose solo muestra este estado y abre pantallas del
- * sistema (Ajustes, gestor de almacenamiento), que necesitan un Context de UI.
+ * State and logic of the main screen: telemetry, RAM and cache actions, auto-optimization, settings and the
+ * event log. The Compose screen only shows this state and opens system screens (Settings, storage manager),
+ * which need a UI Context. Texts come from [strings] (res/values/strings.xml) without keeping a Context.
  */
 class SylverOptimizerViewModel(
     private val settingsStore: SettingsStore,
     private val monitor: SystemMonitor,
     private val optimizer: RamOptimizer,
+    private val strings: UiStrings,
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
     private val clockMs: () -> Long = System::currentTimeMillis
 ) : ViewModel() {
@@ -94,15 +96,11 @@ class SylverOptimizerViewModel(
     var sessionCleanedCacheMb: Double by mutableDoubleStateOf(0.0)
         private set
 
-    var diskCacheSizeText: String by mutableStateOf("Calculando...")
+    var diskCacheSizeText: String by mutableStateOf(strings.get(R.string.cache_calculating))
         private set
 
     var lastActionBannerText: String by mutableStateOf(
-        if (canCloseOtherApps) {
-            "Listo para liberar memoria RAM en 2º plano, purgar apps en espera y limpiar la caché de la app."
-        } else {
-            "Listo para monitorear la memoria y la CPU. Para liberar espacio, usa el gestor de almacenamiento de Android."
-        }
+        strings.get(if (canCloseOtherApps) R.string.banner_ready else R.string.banner_ready_monitor_only)
     )
         private set
 
@@ -116,19 +114,13 @@ class SylverOptimizerViewModel(
     private var lastListRefreshMs = clockMs()
 
     init {
-        addLog("SylverOptimizer iniciado en Android. Monitoreando RAM (/proc/meminfo) y frecuencias de CPU.")
-        addLog(
-            if (hasUsageAccess) {
-                "Permiso de Acceso a Uso activo: lista de apps usadas recientemente habilitada."
-            } else {
-                "Sin permiso de Acceso a Uso: concédelo arriba a la derecha para ver las apps usadas recientemente."
-            }
-        )
+        addLog(strings.get(R.string.log_started))
+        addLog(strings.get(if (hasUsageAccess) R.string.log_usage_access_on else R.string.log_usage_access_off))
         if (!canCloseOtherApps) {
-            addLog("Android 14 o superior: liberar RAM de otras apps no está disponible; el sistema administra los procesos en 2º plano.")
+            addLog(strings.get(R.string.log_android14))
         }
         if (!monitor.cpuFrequencyReadable) {
-            addLog("Este dispositivo no permite leer la frecuencia de la CPU (cpufreq en sysfs): se muestra N/D.")
+            addLog(strings.get(R.string.log_cpu_freq_unreadable))
         }
 
         viewModelScope.launch {
@@ -148,7 +140,7 @@ class SylverOptimizerViewModel(
 
     fun clearLog() {
         _activityLog.clear()
-        addLog("Registro de eventos limpiado.")
+        addLog(strings.get(R.string.log_cleared))
     }
 
     // =========================================================================
@@ -192,14 +184,7 @@ class SylverOptimizerViewModel(
             !isBusy &&
             autoOptimizePolicy.shouldTrim(snap.ramUsagePercent, threshold, nowMs)
         ) {
-            addLog(
-                String.format(
-                    Locale.US,
-                    "[Auto-Optimización] Uso de RAM alto (%.1f%% >= %d%%). Liberando procesos en 2º plano...",
-                    snap.ramUsagePercent,
-                    threshold
-                )
-            )
+            addLog(strings.get(R.string.auto_log_high_ram, snap.ramUsagePercent, threshold))
             releaseRamNow()
 
             // releaseRamNow deja en snapshot la lectura tomada después de la solicitud
@@ -207,20 +192,10 @@ class SylverOptimizerViewModel(
             val waitIncreased = autoOptimizePolicy.recordTrim(ramAfter, threshold, nowMs)
             val rearmBelow = threshold - AutoOptimizePolicy.REARM_MARGIN_PERCENT
             if (ramAfter >= rearmBelow) {
-                addLog(
-                    String.format(
-                        Locale.US,
-                        "[Auto-Optimización] La RAM sigue en %.1f%%: no se volverá a pedir el cierre hasta que baje del %.0f%%.",
-                        ramAfter,
-                        rearmBelow
-                    )
-                )
+                addLog(strings.get(R.string.auto_log_still_high, ramAfter, rearmBelow))
             }
             if (waitIncreased) {
-                addLog(
-                    "[Auto-Optimización] La solicitud no bajó la RAM de forma duradera: la espera mínima sube a " +
-                        "${autoOptimizePolicy.cooldownMs / 60_000L} min."
-                )
+                addLog(strings.get(R.string.auto_log_wait_increased, autoOptimizePolicy.cooldownMs / 60_000L))
             }
         }
     }
@@ -231,11 +206,9 @@ class SylverOptimizerViewModel(
         if (updatedAccess != hasUsageAccess) {
             hasUsageAccess = updatedAccess
             addLog(
-                if (updatedAccess) {
-                    "Permiso de Acceso a Uso concedido: lista de apps usadas recientemente activada."
-                } else {
-                    "Permiso de Acceso a Uso desactivado: la lista de apps usadas recientemente queda vacía."
-                }
+                strings.get(
+                    if (updatedAccess) R.string.log_usage_access_granted else R.string.log_usage_access_revoked
+                )
             )
         }
         viewModelScope.launch { refreshRecentApps() }
@@ -244,7 +217,7 @@ class SylverOptimizerViewModel(
     fun refreshRecentAppsFromUser() {
         viewModelScope.launch {
             refreshRecentApps()
-            addLog("Lista de apps usadas recientemente actualizada.")
+            addLog(strings.get(R.string.log_recent_apps_refreshed))
         }
     }
 
@@ -297,7 +270,7 @@ class SylverOptimizerViewModel(
      * limpieza de la caché de la app. En Android 14+ la pantalla abre el gestor de almacenamiento.
      */
     fun oneClickOptimize() = launchExclusive {
-        addLog("=== Iniciando Optimización Integral 1-Clic ===")
+        addLog(strings.get(R.string.one_click_log_start))
 
         val ramRes = optimizer.releaseRamWorkingSetsAsync()
         var totalRamGain = ramRes.freedRamMb
@@ -320,13 +293,8 @@ class SylverOptimizerViewModel(
         val postScan = optimizer.scanAppCacheAsync()
         diskCacheSizeText = String.format(Locale.US, "%.2f MB", postScan.totalSizeMb)
 
-        lastActionBannerText = String.format(
-            Locale.US,
-            "✅ Optimización completada: memoria disponible +%.1f MB y %.2f MB de caché de la app eliminados.",
-            totalRamGain,
-            diskRes.freedDiskMb
-        )
-        addLog("=== Optimización Integral 1-Clic finalizada con éxito ===")
+        lastActionBannerText = strings.get(R.string.one_click_done, totalRamGain, diskRes.freedDiskMb)
+        addLog(strings.get(R.string.one_click_log_done))
     }
 
     fun purgeCachedApps() = launchExclusive {
@@ -339,7 +307,7 @@ class SylverOptimizerViewModel(
     }
 
     fun scanAppCache() = launchExclusive {
-        diskCacheSizeText = "Escaneando..."
+        diskCacheSizeText = strings.get(R.string.cache_scanning)
         val scan = optimizer.scanAppCacheAsync()
         diskCacheSizeText = String.format(Locale.US, "%.2f MB", scan.totalSizeMb)
         lastActionBannerText = "🔍 ${scan.detailsMessage}"
@@ -391,9 +359,9 @@ class SylverOptimizerViewModel(
         applySettings(currentSettings.copy(autoOptimizeEnabled = next))
         addLog(
             if (next) {
-                "[Configuración] Auto-optimización de RAM activada (>${currentSettings.autoOptimizeThresholdPercent}%)."
+                strings.get(R.string.settings_log_auto_on, currentSettings.autoOptimizeThresholdPercent)
             } else {
-                "[Configuración] Auto-optimización de RAM desactivada."
+                strings.get(R.string.settings_log_auto_off)
             }
         )
     }
@@ -406,7 +374,7 @@ class SylverOptimizerViewModel(
         if (defaults.autoOptimizeEnabled && !wasAutoEnabled) {
             autoOptimizePolicy.reset()
         }
-        addLog("[Configuración] Se han restaurado los ajustes predeterminados.")
+        addLog(strings.get(R.string.settings_log_defaults))
     }
 
     private fun applySettings(updated: AppSettingsData) {

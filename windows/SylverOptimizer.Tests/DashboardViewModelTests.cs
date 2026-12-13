@@ -1,3 +1,5 @@
+using System.Globalization;
+using SylverOptimizer.Resources;
 using SylverOptimizer.Services;
 using SylverOptimizer.ViewModels;
 
@@ -11,6 +13,12 @@ public class DashboardViewModelTests
     private readonly FakeMonitor _monitor = new();
     private readonly FakeOptimizer _optimizer = new();
     private DateTime _now = T0;
+
+    public DashboardViewModelTests()
+    {
+        // Texts are compared in Spanish whatever the Windows language is (CI runners use English)
+        Strings.Culture = CultureInfo.GetCultureInfo("es");
+    }
 
     private DashboardViewModel CreateViewModel() => new(_settings, _monitor, _optimizer, () => _now);
 

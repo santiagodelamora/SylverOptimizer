@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Text.Json;
 using System.Windows.Media;
+using SylverOptimizer.Resources;
 
 namespace SylverOptimizer.Services;
 
@@ -85,7 +86,7 @@ public sealed class ThemeCardItem
     public SolidColorBrush PreviewSecondaryBrush => Theme.PreviewSecondaryBrush;
     public SolidColorBrush PreviewTertiaryBrush => Theme.PreviewTertiaryBrush;
 
-    public string StatusText => IsSelected ? "✓ TEMA ACTIVO" : "Aplicar este tema";
+    public string StatusText => IsSelected ? Strings.Themes_Active : Strings.Themes_Apply;
     public SolidColorBrush StatusBrush => IsSelected ? new SolidColorBrush(Theme.AccentPrimary) : new SolidColorBrush(Theme.TextSecondary);
     public SolidColorBrush SelectionBorderBrush => IsSelected ? new SolidColorBrush(Theme.AccentPrimary) : new SolidColorBrush(Theme.CardBorder);
 
@@ -250,15 +251,19 @@ public sealed class AppSettingsService : ISettingsStore
 
     private static Color Hex(string hex) => (Color)ColorConverter.ConvertFromString(hex);
 
+    /// <summary>
+    /// Color themes. The Id is the value saved in settings.json and is never translated; the name, description
+    /// and badge come from Resources\Strings.resx in the Windows language.
+    /// </summary>
     private static List<ColorThemeDefinition> BuildThemes()
     {
         return new List<ColorThemeDefinition>
         {
             new(
                 Id: "EmeraldCyber",
-                Name: "Esmeralda Cyber",
-                Subtitle: "Oscuro profundo con acentos verde neón y azul cian estilo AVG Cleaner.",
-                BadgeText: "Predeterminado",
+                Name: Strings.Theme_EmeraldCyber_Name,
+                Subtitle: Strings.Theme_EmeraldCyber_Subtitle,
+                BadgeText: Strings.Theme_EmeraldCyber_Badge,
                 WindowBg: Hex("#0D1117"),
                 CardBg: Hex("#161B22"),
                 CardBorder: Hex("#262C36"),
@@ -286,9 +291,9 @@ public sealed class AppSettingsService : ISettingsStore
 
             new(
                 Id: "ArcticOcean",
-                Name: "Océano Ártico",
-                Subtitle: "Azul marino profundo con acentos turquesa eléctrico y azul zafiro.",
-                BadgeText: "Azul / Cian",
+                Name: Strings.Theme_ArcticOcean_Name,
+                Subtitle: Strings.Theme_ArcticOcean_Subtitle,
+                BadgeText: Strings.Theme_ArcticOcean_Badge,
                 WindowBg: Hex("#09111E"),
                 CardBg: Hex("#111C2D"),
                 CardBorder: Hex("#1F314D"),
@@ -316,9 +321,9 @@ public sealed class AppSettingsService : ISettingsStore
 
             new(
                 Id: "AmethystNeon",
-                Name: "Amatista Neón",
-                Subtitle: "Estética synthwave violeta oscuro con acentos púrpura neón y magenta.",
-                BadgeText: "Púrpura / Synth",
+                Name: Strings.Theme_AmethystNeon_Name,
+                Subtitle: Strings.Theme_AmethystNeon_Subtitle,
+                BadgeText: Strings.Theme_AmethystNeon_Badge,
                 WindowBg: Hex("#0F0B18"),
                 CardBg: Hex("#181226"),
                 CardBorder: Hex("#2D2246"),
@@ -346,9 +351,9 @@ public sealed class AppSettingsService : ISettingsStore
 
             new(
                 Id: "CrimsonGaming",
-                Name: "Carmesí Gaming",
-                Subtitle: "Alto contraste en negro obsidiana con acentos rojo rubí y naranja.",
-                BadgeText: "Rojo / Gaming",
+                Name: Strings.Theme_CrimsonGaming_Name,
+                Subtitle: Strings.Theme_CrimsonGaming_Subtitle,
+                BadgeText: Strings.Theme_CrimsonGaming_Badge,
                 WindowBg: Hex("#110B0D"),
                 CardBg: Hex("#1C1215"),
                 CardBorder: Hex("#362026"),
@@ -376,9 +381,9 @@ public sealed class AppSettingsService : ISettingsStore
 
             new(
                 Id: "SolarAmber",
-                Name: "Solar Dorado",
-                Subtitle: "Carbón titanio con elegantes acentos en oro cálido y ámbar brillante.",
-                BadgeText: "Ámbar / Oro",
+                Name: Strings.Theme_SolarAmber_Name,
+                Subtitle: Strings.Theme_SolarAmber_Subtitle,
+                BadgeText: Strings.Theme_SolarAmber_Badge,
                 WindowBg: Hex("#12110E"),
                 CardBg: Hex("#1C1915"),
                 CardBorder: Hex("#332D24"),
@@ -406,9 +411,9 @@ public sealed class AppSettingsService : ISettingsStore
 
             new(
                 Id: "NordicLight",
-                Name: "Modo Claro Cristal",
-                Subtitle: "Interfaz clara y luminosa estilo Windows 11 Light con verde esmeralda y azul.",
-                BadgeText: "Modo Claro",
+                Name: Strings.Theme_NordicLight_Name,
+                Subtitle: Strings.Theme_NordicLight_Subtitle,
+                BadgeText: Strings.Theme_NordicLight_Badge,
                 WindowBg: Hex("#F2F5F9"),
                 CardBg: Hex("#FFFFFF"),
                 CardBorder: Hex("#D5DFEC"),
@@ -436,9 +441,9 @@ public sealed class AppSettingsService : ISettingsStore
 
             new(
                 Id: "DarkGray",
-                Name: "Gris Oscuro",
-                Subtitle: "Tonos grafito y pizarra neutros con acentos plata brillante y acero.",
-                BadgeText: "Gris / Grafito",
+                Name: Strings.Theme_DarkGray_Name,
+                Subtitle: Strings.Theme_DarkGray_Subtitle,
+                BadgeText: Strings.Theme_DarkGray_Badge,
                 WindowBg: Hex("#1E1F22"),
                 CardBg: Hex("#2B2D31"),
                 CardBorder: Hex("#3F4248"),
@@ -466,9 +471,9 @@ public sealed class AppSettingsService : ISettingsStore
 
             new(
                 Id: "LightGray",
-                Name: "Gris Claro",
-                Subtitle: "Interfaz en tonos gris perla y aluminio suave de bajo cansancio visual.",
-                BadgeText: "Gris / Plata",
+                Name: Strings.Theme_LightGray_Name,
+                Subtitle: Strings.Theme_LightGray_Subtitle,
+                BadgeText: Strings.Theme_LightGray_Badge,
                 WindowBg: Hex("#D8DCE3"),
                 CardBg: Hex("#E6E9EF"),
                 CardBorder: Hex("#BFC6D1"),

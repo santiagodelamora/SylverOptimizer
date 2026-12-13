@@ -5,11 +5,12 @@ import android.content.Context
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import android.os.Build
+import com.sylveroptimizer.android.R
+import com.sylveroptimizer.android.ui.formatString
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import java.io.File
-import java.util.Locale
 
 /**
  * Resultado de una solicitud de liberación de RAM.
@@ -52,7 +53,7 @@ class OptimizerService(private val context: Context) : RamOptimizer {
         success = false,
         closeRequestsSent = 0,
         freedRamMb = 0.0,
-        summaryMessage = UNSUPPORTED_MESSAGE
+        summaryMessage = context.getString(R.string.android14_unsupported)
     )
 
     private fun getAvailableMemoryBytes(): Long {
@@ -78,9 +79,9 @@ class OptimizerService(private val context: Context) : RamOptimizer {
 
     private fun describeCloseRequest(prefix: String, gainMb: Double): String {
         return if (gainMb >= MIN_REPORTED_GAIN_MB) {
-            String.format(Locale.US, "%s Memoria disponible: +%.1f MB.", prefix, gainMb)
+            context.formatString(R.string.memory_available_gain, prefix, gainMb)
         } else {
-            "$prefix Android no liberó memoria medible."
+            context.formatString(R.string.memory_no_gain, prefix)
         }
     }
 
@@ -119,14 +120,7 @@ class OptimizerService(private val context: Context) : RamOptimizer {
         }
 
         val gainMb = measureAvailableGainMb(availBefore)
-        val summary = describeCloseRequest(
-            String.format(
-                Locale.US,
-                "Solicitud de cierre enviada a %d apps en 2º plano.",
-                requestsSent
-            ),
-            gainMb
-        )
+        val summary = describeCloseRequest(context.formatString(R.string.close_request_background, requestsSent), gainMb)
 
         RamOptimizationResult(
             success = true,
@@ -168,14 +162,7 @@ class OptimizerService(private val context: Context) : RamOptimizer {
         }
 
         val gainMb = measureAvailableGainMb(availBefore)
-        val msg = describeCloseRequest(
-            String.format(
-                Locale.US,
-                "Solicitud de cierre enviada a %d apps de usuario en caché.",
-                requestsSent
-            ),
-            gainMb
-        )
+        val msg = describeCloseRequest(context.formatString(R.string.close_request_cached, requestsSent), gainMb)
 
         RamOptimizationResult(
             success = true,
@@ -194,7 +181,7 @@ class OptimizerService(private val context: Context) : RamOptimizer {
         appName: String
     ): Triple<Boolean, Double, String> = withContext(Dispatchers.IO) {
         if (!canCloseOtherApps) {
-            return@withContext Triple(false, 0.0, UNSUPPORTED_MESSAGE)
+            return@withContext Triple(false, 0.0, context.getString(R.string.android14_unsupported))
         }
 
         val before = getAvailableMemoryBytes()
@@ -204,12 +191,12 @@ class OptimizerService(private val context: Context) : RamOptimizer {
             return@withContext Triple(
                 false,
                 0.0,
-                "No se pudo enviar la solicitud de cierre a '$appName': ${ex.message}"
+                context.formatString(R.string.close_request_failed, appName, ex.message.orEmpty())
             )
         }
 
         val gainMb = measureAvailableGainMb(before)
-        Triple(true, gainMb, describeCloseRequest("Solicitud de cierre enviada a '$appName'.", gainMb))
+        Triple(true, gainMb, describeCloseRequest(context.formatString(R.string.close_request_app, appName), gainMb))
     }
 
     /**
@@ -242,12 +229,7 @@ class OptimizerService(private val context: Context) : RamOptimizer {
         }
 
         val mb = totalBytes.toDouble() / (1024.0 * 1024.0)
-        val details = String.format(
-            Locale.US,
-            "Caché de SylverOptimizer: %.2f MB en %d archivos.",
-            mb,
-            count
-        )
+        val details = context.formatString(R.string.app_cache_scan, mb, count)
 
         DiskCacheScanResult(
             fileCount = count,
@@ -291,13 +273,7 @@ class OptimizerService(private val context: Context) : RamOptimizer {
         }
 
         val freedMb = freedBytes.toDouble() / (1024.0 * 1024.0)
-        val msg = String.format(
-            Locale.US,
-            "Caché de SylverOptimizer limpiada: %.2f MB eliminados (%d archivos borrados, %d omitidos).",
-            freedMb,
-            deleted,
-            skipped
-        )
+        val msg = context.formatString(R.string.app_cache_cleaned, freedMb, deleted, skipped)
 
         DiskCacheCleanResult(
             filesDeleted = deleted,
@@ -347,10 +323,6 @@ class OptimizerService(private val context: Context) : RamOptimizer {
         private const val MIN_REPORTED_GAIN_MB = 0.1
 
         private const val BYTES_PER_MB = 1024.0 * 1024.0
-
-        private const val UNSUPPORTED_MESSAGE =
-            "Android 14 o superior no permite que una app cierre procesos de otras apps: " +
-                "el sistema los administra y libera la RAM cuando la necesita."
     }
 }
 

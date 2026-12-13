@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Textos de la interfaz en inglés: cada texto de values/strings.xml, con los mismos marcadores.
+    UI texts in English: every text in values/strings.xml, with the same placeholders.
+-->
+<resources>
+
+    <!-- Header and navigation -->
+    <string name="app_tagline">RAM and Cache Optimizer and CPU Monitor for Android</string>
+    <string name="usage_access_active">⚡ Usage Active</string>
+    <string name="usage_access_grant">🛡️ Usage Access</string>
+    <string name="nav_dashboard">📊 Dashboard</string>
+    <string name="nav_settings">⚙️ Settings</string>
+    <string name="auto_ram_toggle">Auto-RAM (&gt;%1$d%%)</string>
+
+    <!-- Processor dialog -->
+    <string name="cpu_dialog_title">📱 PROCESSOR / SoC INFORMATION</string>
+    <string name="cpu_dialog_details">%1$d Logical Cores • %2$s Architecture</string>
+    <string name="cpu_dialog_battery">Battery temperature: %1$s</string>
+    <string name="dialog_close">Close</string>
+    <string name="not_available">N/A</string>
+
+    <!-- Dashboard: status and 1-Click -->
+    <string name="health_high">System Status: High Load (RAM %1$.0f%% • CPU Freq. %2$s)</string>
+    <string name="health_moderate">System Status: Moderate Load (RAM %1$.0f%% • CPU Freq. %2$s)</string>
+    <string name="health_optimal">System Status: Optimal Performance (RAM %1$.0f%% • CPU Freq. %2$s)</string>
+    <string name="banner_ready">Ready to release background RAM, purge cached apps and clean the app cache.</string>
+    <string name="banner_ready_monitor_only">Ready to monitor memory and CPU. To free up space, use the Android storage manager.</string>
+    <string name="session_ram_freed">RAM RELEASED (SESSION)</string>
+    <string name="session_cache_cleaned">CACHE CLEANED (SESSION)</string>
+    <string name="one_click_button">🚀 OPTIMIZE ALL (1-TAP)</string>
+    <string name="one_click_busy">⏳ OPTIMIZING SYSTEM...</string>
+    <string name="one_click_free_space">📦 FREE UP SPACE (ANDROID)</string>
+
+    <!-- RAM card -->
+    <string name="ram_card_title">PHYSICAL RAM &amp; CACHE</string>
+    <string name="ram_total">%1$.1f GB Total</string>
+    <string name="ram_history">RAM History (60s)</string>
+    <string name="ram_in_use">In Use</string>
+    <string name="ram_available">Available</string>
+    <string name="ram_kernel_cache">Kernel Cache</string>
+    <string name="ram_swap">Swap / ZRAM</string>
+    <string name="release_ram_button">🧹 Release RAM</string>
+    <string name="purge_ram_cache_button">⚡ Purge RAM Cache</string>
+    <string name="close_apps_warning">Closing background apps forces them to start from scratch next time: it usually uses more CPU and battery than letting Android manage them.</string>
+    <string name="android14_ram_note">Android 14 and later do not let an app close other apps\' processes: the system frees RAM when it needs it. To close an app, use \'Settings\' in the app list.</string>
+
+    <!-- CPU and app cache card -->
+    <string name="cpu_card_title">PROCESSOR (CPU / SoC) &amp; APP CACHE</string>
+    <string name="cpu_gauge_subtitle">of max freq.</string>
+    <string name="cpu_history">Average CPU Frequency (60s)</string>
+    <string name="cpu_unavailable">Not available on this device</string>
+    <string name="cpu_cores">Cores</string>
+    <string name="battery_temp_label">Battery Temp.</string>
+    <string name="app_cache_label">App Cache</string>
+    <string name="scan_button">🔍 Scan</string>
+    <string name="clean_app_cache_button">🗑️ Clean app cache</string>
+    <string name="cache_note">Android does not let an app delete other apps\' cache. To free up space on the whole phone, use the Android storage manager.</string>
+    <string name="open_storage_button">📦 Free up space (Android Settings)</string>
+    <string name="cache_calculating">Calculating...</string>
+    <string name="cache_scanning">Scanning...</string>
+
+    <!-- Recently used apps -->
+    <string name="recent_apps_title">RECENTLY USED APPS (%1$d h)</string>
+    <string name="recent_apps_hint_release">Tap \'Release\' to ask Android to close an app\'s background processes</string>
+    <string name="recent_apps_hint_settings">Tap \'Settings\' to open the app in system Settings and force stop it</string>
+    <string name="recent_apps_empty">No other apps were used in the last %1$d h.</string>
+    <string name="recent_apps_no_access">Grant \'Usage Access\' (top-right button) to see recently used apps. Android does not show how much RAM each app uses.</string>
+    <string name="refresh_button">🔄 Refresh</string>
+    <string name="app_release_button">Release</string>
+    <string name="app_settings_button">Settings</string>
+    <string name="last_used_now">now</string>
+    <string name="last_used_minutes">%1$d min ago</string>
+    <string name="last_used_hours">%1$d h ago</string>
+
+    <!-- Event log -->
+    <string name="log_title">OPTIMIZATION AND EVENT LOG</string>
+    <string name="clear_log_button">Clear Log</string>
+    <string name="log_started">SylverOptimizer started on Android. Monitoring RAM (/proc/meminfo) and CPU frequencies.</string>
+    <string name="log_usage_access_on">Usage Access permission active: recently used apps list enabled.</string>
+    <string name="log_usage_access_off">No Usage Access permission: grant it at the top right to see recently used apps.</string>
+    <string name="log_usage_access_granted">Usage Access permission granted: recently used apps list enabled.</string>
+    <string name="log_usage_access_revoked">Usage Access permission turned off: the recently used apps list is now empty.</string>
+    <string name="log_android14">Android 14 or later: releasing other apps\' RAM is not available; the system manages background processes.</string>
+    <string name="log_cpu_freq_unreadable">This device does not allow reading the CPU frequency (cpufreq in sysfs): N/A is shown.</string>
+    <string name="log_cleared">Event log cleared.</string>
+    <string name="log_recent_apps_refreshed">Recently used apps list refreshed.</string>
+    <string name="log_opening_storage_manager">Opening the Android storage manager.</string>
+    <string name="log_storage_manager_failed">Could not open the Android storage manager.</string>
+    <string name="log_opening_app_settings">Opening \'%1$s\' in Settings to force stop it.</string>
+    <string name="log_app_settings_failed">Could not open Settings for \'%1$s\'.</string>
+    <string name="auto_log_high_ram">[Auto-Optimization] High RAM usage (%1$.1f%% &gt;= %2$d%%). Releasing background processes...</string>
+    <string name="auto_log_still_high">[Auto-Optimization] RAM is still at %1$.1f%%: no new close request until it drops below %2$.0f%%.</string>
+    <string name="auto_log_wait_increased">[Auto-Optimization] The request did not lower RAM for good: the minimum wait goes up to %1$d min.</string>
+    <string name="one_click_log_start">=== Starting full 1-Tap Optimization ===</string>
+    <string name="one_click_log_done">=== Full 1-Tap Optimization finished successfully ===</string>
+    <string name="one_click_done">✅ Optimization complete: available memory +%1$.1f MB and %2$.2f MB of app cache deleted.</string>
+
+    <!-- OptimizerService results -->
+    <string name="memory_available_gain">%1$s Available memory: +%2$.1f MB.</string>
+    <string name="memory_no_gain">%1$s Android did not free any measurable memory.</string>
+    <string name="close_request_background">Close request sent to %1$d background apps.</string>
+    <string name="close_request_cached">Close request sent to %1$d cached user apps.</string>
+    <string name="close_request_app">Close request sent to \'%1$s\'.</string>
+    <string name="close_request_failed">Could not send the close request to \'%1$s\': %2$s</string>
+    <string name="app_cache_scan">SylverOptimizer cache: %1$.2f MB in %2$d files.</string>
+    <string name="app_cache_cleaned">SylverOptimizer cache cleaned: %1$.2f MB deleted (%2$d files deleted, %3$d skipped).</string>
+    <string name="android14_unsupported">Android 14 and later do not let an app close other apps\' processes: the system manages them and frees RAM when it needs it.</string>
+
+    <!-- Settings -->
+    <string name="settings_title">⚙️ SylverOptimizer Settings</string>
+    <string name="settings_description">Choose between the 8 color themes in real time and customize how the optimizer behaves. Changes are saved automatically.</string>
+    <string name="settings_reset">🔄 Restore</string>
+    <string name="settings_back">← Dashboard</string>
+    <string name="themes_title">🎨 COLOR THEMES AND APPEARANCE</string>
+    <string name="themes_hint">Tap any palette to change the look instantly.</string>
+    <string name="themes_active">Active: %1$s</string>
+    <string name="theme_status_active">✓ ACTIVE THEME</string>
+    <string name="theme_status_apply">Apply this theme</string>
+    <string name="auto_section_title">🧠 RAM AUTOMATION AND OPTIMIZATION</string>
+    <string name="auto_enable">Release RAM automatically when it goes above the threshold</string>
+    <string name="auto_description">Asks Android to close background processes when RAM goes above the threshold. After each request it waits for RAM to drop 5 points below the threshold and, if that does not help, lengthens the wait (from 60 s up to 30 min). Closing apps forces them to start from scratch, which usually uses more CPU and battery.</string>
+    <string name="threshold_label">RAM usage trigger threshold:</string>
+    <string name="threshold_aggressive" formatted="false">65% (Aggressive)</string>
+    <string name="threshold_recommended" formatted="false">85% (Recommended)</string>
+    <string name="threshold_conservative" formatted="false">95% (Conservative)</string>
+    <string name="purge_on_one_click">Purge the standby RAM cache when using \'Optimize All (1-Tap)\'</string>
+    <string name="monitoring_title">⚡ REAL-TIME MONITORING</string>
+    <string name="interval_label">Chart and telemetry refresh rate:</string>
+    <string name="settings_log_auto_on">[Settings] RAM auto-optimization enabled (&gt;%1$d%%).</string>
+    <string name="settings_log_auto_off">[Settings] RAM auto-optimization disabled.</string>
+    <string name="settings_log_interval">[Settings] Monitor interval set to %1$.1fs.</string>
+    <string name="settings_log_defaults">[Settings] Default settings restored.</string>
+
+    <!-- Color themes (the id saved in SharedPreferences is never translated) -->
+    <string name="theme_emerald_cyber_name">Emerald Cyber</string>
+    <string name="theme_emerald_cyber_subtitle">Deep dark with neon green and cyan blue accents in the style of AVG Cleaner.</string>
+    <string name="theme_emerald_cyber_badge">Default</string>
+    <string name="theme_arctic_ocean_name">Arctic Ocean</string>
+    <string name="theme_arctic_ocean_subtitle">Deep navy blue with electric turquoise and sapphire blue accents.</string>
+    <string name="theme_arctic_ocean_badge">Blue / Cyan</string>
+    <string name="theme_amethyst_neon_name">Amethyst Neon</string>
+    <string name="theme_amethyst_neon_subtitle">Dark violet synthwave look with neon purple and magenta accents.</string>
+    <string name="theme_amethyst_neon_badge">Purple / Synth</string>
+    <string name="theme_crimson_gaming_name">Crimson Gaming</string>
+    <string name="theme_crimson_gaming_subtitle">High-contrast obsidian black with ruby red and orange accents.</string>
+    <string name="theme_crimson_gaming_badge">Red / Gaming</string>
+    <string name="theme_solar_amber_name">Solar Amber</string>
+    <string name="theme_solar_amber_subtitle">Titanium charcoal with elegant warm gold and bright amber accents.</string>
+    <string name="theme_solar_amber_badge">Amber / Gold</string>
+    <string name="theme_nordic_light_name">Crystal Light Mode</string>
+    <string name="theme_nordic_light_subtitle">Bright, clean interface with emerald green and blue.</string>
+    <string name="theme_nordic_light_badge">Light Mode</string>
+    <string name="theme_dark_gray_name">Dark Gray</string>
+    <string name="theme_dark_gray_subtitle">Neutral graphite and slate tones with bright silver and steel accents.</string>
+    <string name="theme_dark_gray_badge">Gray / Graphite</string>
+    <string name="theme_light_gray_name">Light Gray</string>
+    <string name="theme_light_gray_subtitle">Pearl gray and soft aluminum interface that is easy on the eyes.</string>
+    <string name="theme_light_gray_badge">Gray / Silver</string>
+</resources>

@@ -1,0 +1,520 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!--
+    Textos de la interfaz en español (idioma por defecto). Cada clave debe existir también en Strings.en.resx con los mismos marcadores {0}, {1}... Strings.cs (clase Strings) se genera al compilar.
+    UI texts in Spanish (default language). Every key must also exist in Strings.en.resx with the same {0}, {1}... placeholders. The Strings class is generated at build time.
+  -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Window_Title" xml:space="preserve">
+    <value>SylverOptimizer — Optimización de RAM, Caché y CPU para Windows 11</value>
+  </data>
+  <data name="Header_Subtitle" xml:space="preserve">
+    <value>Monitor de Hardware, Liberador de RAM y Limpiador de Caché para Windows 11</value>
+  </data>
+  <data name="Nav_Dashboard" xml:space="preserve">
+    <value>📊 Panel Principal</value>
+  </data>
+  <data name="Nav_Settings" xml:space="preserve">
+    <value>⚙️ Configuración</value>
+  </data>
+  <data name="AutoOptimize_QuickToggleFormat" xml:space="preserve">
+    <value>Auto-liberar RAM (&gt;{0}%)</value>
+    <comment>{0}: RAM threshold in %</comment>
+  </data>
+  <data name="AutoOptimize_QuickToggleToolTip" xml:space="preserve">
+    <value>Libera automáticamente los Working Sets inactivos cuando el uso de RAM supera el umbral configurado.</value>
+  </data>
+  <data name="Admin_Elevate" xml:space="preserve">
+    <value>🛡️ Elevar a Administrador (Standby List)</value>
+  </data>
+  <data name="Admin_ElevateToolTip" xml:space="preserve">
+    <value>Reinicia la aplicación con permisos de Administrador para desbloquear el vaciado de la Standby List del kernel y la limpieza de C:\Windows\Temp.</value>
+  </data>
+  <data name="Admin_Active" xml:space="preserve">
+    <value>⚡ Modo Administrador Activo</value>
+  </data>
+  <data name="Health_Analyzing" xml:space="preserve">
+    <value>Estado del Sistema: Analizando...</value>
+  </data>
+  <data name="Health_HighFormat" xml:space="preserve">
+    <value>Estado del Sistema: Carga Elevada (RAM {0:N0}% • CPU {1:N0}%)</value>
+    <comment>{0}: RAM usage in %; {1}: CPU usage in %</comment>
+  </data>
+  <data name="Health_ModerateFormat" xml:space="preserve">
+    <value>Estado del Sistema: Carga Moderada (RAM {0:N0}% • CPU {1:N0}%)</value>
+    <comment>{0}: RAM usage in %; {1}: CPU usage in %</comment>
+  </data>
+  <data name="Health_OptimalFormat" xml:space="preserve">
+    <value>Estado del Sistema: Rendimiento Óptimo (RAM {0:N0}% • CPU {1:N0}%)</value>
+    <comment>{0}: RAM usage in %; {1}: CPU usage in %</comment>
+  </data>
+  <data name="Banner_Ready" xml:space="preserve">
+    <value>Listo para liberar memoria RAM inactiva, purgar Standby List y limpiar caché temporal de Windows 11.</value>
+  </data>
+  <data name="Session_RamFreed" xml:space="preserve">
+    <value>RAM LIBERADA (SESIÓN)</value>
+  </data>
+  <data name="Session_CacheCleaned" xml:space="preserve">
+    <value>CACHÉ LIMPIADA (SESIÓN)</value>
+  </data>
+  <data name="OneClick_Button" xml:space="preserve">
+    <value>🚀 OPTIMIZAR TODO (1-CLIC)</value>
+  </data>
+  <data name="OneClick_Busy" xml:space="preserve">
+    <value>⏳ OPTIMIZANDO SISTEMA...</value>
+  </data>
+  <data name="Ram_CardTitle" xml:space="preserve">
+    <value>MEMORIA RAM FÍSICA &amp; CACHÉ</value>
+  </data>
+  <data name="Ram_TotalFormat" xml:space="preserve">
+    <value>{0:N1} GB Totales</value>
+    <comment>{0}: total RAM in GB</comment>
+  </data>
+  <data name="Ram_HistoryTitle" xml:space="preserve">
+    <value>Historial RAM (60s)</value>
+  </data>
+  <data name="Ram_InUse" xml:space="preserve">
+    <value>En Uso</value>
+  </data>
+  <data name="Ram_Available" xml:space="preserve">
+    <value>Disponible</value>
+  </data>
+  <data name="Ram_CacheStandby" xml:space="preserve">
+    <value>Caché / Standby</value>
+  </data>
+  <data name="Ram_Commit" xml:space="preserve">
+    <value>Commit (Pag.)</value>
+  </data>
+  <data name="Ram_ReleaseButton" xml:space="preserve">
+    <value>🧹 Liberar RAM (Working Sets)</value>
+  </data>
+  <data name="Ram_ReleaseToolTip" xml:space="preserve">
+    <value>Recorta los Working Sets inactivos de todos los procesos abiertos mediante EmptyWorkingSet.</value>
+  </data>
+  <data name="Ram_PurgeStandbyButton" xml:space="preserve">
+    <value>⚡ Purgar Caché RAM (Standby)</value>
+  </data>
+  <data name="Ram_PurgeStandbyToolTip" xml:space="preserve">
+    <value>Vacía la lista de espera (Standby List) del kernel mediante NtSetSystemInformation. Es la caché de disco de Windows: vaciarla obliga a releer datos del disco y suele hacer más lentas las apps.</value>
+  </data>
+  <data name="Cpu_CardTitle" xml:space="preserve">
+    <value>USO DE PROCESADOR (CPU) &amp; CACHÉ DEL SISTEMA</value>
+  </data>
+  <data name="Cpu_InfoButtonToolTipFormat" xml:space="preserve">
+    <value>Ver modelo de CPU: {0}</value>
+    <comment>{0}: processor name</comment>
+  </data>
+  <data name="Cpu_PopupTitle" xml:space="preserve">
+    <value>🖥️ INFORMACIÓN DEL PROCESADOR</value>
+  </data>
+  <data name="Cpu_PopupDetailsFormat" xml:space="preserve">
+    <value>{0} Núcleos Lógicos • Arquitectura x64</value>
+    <comment>{0}: number of logical cores</comment>
+  </data>
+  <data name="Cpu_LogicalCoresFormat" xml:space="preserve">
+    <value>{0} Núcleos Lógicos</value>
+    <comment>{0}: number of logical cores</comment>
+  </data>
+  <data name="Cpu_FallbackNameFormat" xml:space="preserve">
+    <value>Procesador Windows ({0} núcleos lógicos)</value>
+    <comment>Shown when the processor model cannot be read. {0}: number of logical cores</comment>
+  </data>
+  <data name="Cpu_HistoryTitle" xml:space="preserve">
+    <value>Historial CPU (60s)</value>
+  </data>
+  <data name="Cpu_Processes" xml:space="preserve">
+    <value>Procesos</value>
+  </data>
+  <data name="Cpu_Threads" xml:space="preserve">
+    <value>Hilos (Threads)</value>
+  </data>
+  <data name="Cpu_Handles" xml:space="preserve">
+    <value>Handles</value>
+  </data>
+  <data name="Cache_TempLabel" xml:space="preserve">
+    <value>Caché Temporal</value>
+  </data>
+  <data name="Cache_Calculating" xml:space="preserve">
+    <value>Calculando...</value>
+  </data>
+  <data name="Cache_Scanning" xml:space="preserve">
+    <value>Escaneando...</value>
+  </data>
+  <data name="Cache_ScanButton" xml:space="preserve">
+    <value>🔍 Analizar Caché</value>
+  </data>
+  <data name="Cache_ScanToolTip" xml:space="preserve">
+    <value>Analiza cuánto espacio ocupan los archivos temporales con más de 7 días (%TEMP%, Windows\Temp y caché de miniaturas).</value>
+  </data>
+  <data name="Cache_CleanButton" xml:space="preserve">
+    <value>🗑️ Limpiar Caché Temporal</value>
+  </data>
+  <data name="Cache_CleanButtonWithDns" xml:space="preserve">
+    <value>🗑️ Limpiar Caché Temporal + DNS</value>
+  </data>
+  <data name="Cache_CleanToolTip" xml:space="preserve">
+    <value>Elimina archivos temporales con más de 7 días (%TEMP%, Windows\Temp y caché de miniaturas) y, si está activado, vacía la caché DNS.</value>
+  </data>
+  <data name="Processes_Title" xml:space="preserve">
+    <value>PROCESOS CON MAYOR USO DE RAM</value>
+  </data>
+  <data name="Processes_Hint" xml:space="preserve">
+    <value>(clic en 'Liberar' para optimizar un proceso individual)</value>
+    <comment>The quoted name must match Processes_Release</comment>
+  </data>
+  <data name="Processes_Release" xml:space="preserve">
+    <value>Liberar</value>
+  </data>
+  <data name="Common_Refresh" xml:space="preserve">
+    <value>🔄 Actualizar</value>
+  </data>
+  <data name="Log_Title" xml:space="preserve">
+    <value>REGISTRO DE OPTIMIZACIÓN Y EVENTOS</value>
+  </data>
+  <data name="Log_ClearButton" xml:space="preserve">
+    <value>Limpiar Log</value>
+  </data>
+  <data name="Settings_Title" xml:space="preserve">
+    <value>⚙️ Configuración de SylverOptimizer</value>
+  </data>
+  <data name="Settings_Description" xml:space="preserve">
+    <value>Elige entre diferentes temas de color en tiempo real y personaliza el comportamiento del optimizador. Los cambios se guardan automáticamente.</value>
+  </data>
+  <data name="Settings_ResetButton" xml:space="preserve">
+    <value>🔄 Restaurar Predeterminados</value>
+  </data>
+  <data name="Settings_BackButton" xml:space="preserve">
+    <value>← Volver al Panel Principal</value>
+  </data>
+  <data name="Themes_Title" xml:space="preserve">
+    <value>🎨 TEMAS DE COLOR Y APARIENCIA VISUAL</value>
+  </data>
+  <data name="Themes_Hint" xml:space="preserve">
+    <value>Haz clic sobre cualquier paleta para cambiar el aspecto visual de toda la aplicación al instante.</value>
+  </data>
+  <data name="Themes_ActiveFormat" xml:space="preserve">
+    <value>Tema activo: {0}</value>
+    <comment>{0}: theme name</comment>
+  </data>
+  <data name="Themes_PrimaryAccentToolTip" xml:space="preserve">
+    <value>Color de Acento Primario (RAM / Acción)</value>
+  </data>
+  <data name="Themes_SecondaryAccentToolTip" xml:space="preserve">
+    <value>Color de Acento Secundario (CPU / Caché)</value>
+  </data>
+  <data name="Themes_TertiaryAccentToolTip" xml:space="preserve">
+    <value>Color de Acento Terciario (Commit / Detalles)</value>
+  </data>
+  <data name="Themes_Active" xml:space="preserve">
+    <value>✓ TEMA ACTIVO</value>
+  </data>
+  <data name="Themes_Apply" xml:space="preserve">
+    <value>Aplicar este tema</value>
+  </data>
+  <data name="Auto_SectionTitle" xml:space="preserve">
+    <value>🧠 AUTOMATIZACIÓN Y OPTIMIZACIÓN DE RAM</value>
+  </data>
+  <data name="Auto_EnableCheckBox" xml:space="preserve">
+    <value>Liberar RAM automáticamente cuando supere el umbral</value>
+  </data>
+  <data name="Auto_EnableDescription" xml:space="preserve">
+    <value>Recorta los Working Sets cuando la RAM supera el umbral. Tras un recorte espera a que la RAM baje 5 puntos por debajo del umbral, y si el recorte no la baja de forma duradera alarga la espera entre recortes (de 60 s hasta 30 min).</value>
+  </data>
+  <data name="Auto_ThresholdLabel" xml:space="preserve">
+    <value>Umbral de disparo de uso de RAM:</value>
+  </data>
+  <data name="Auto_ThresholdAggressive" xml:space="preserve">
+    <value>65% (Agresivo)</value>
+  </data>
+  <data name="Auto_ThresholdRecommended" xml:space="preserve">
+    <value>85% (Recomendado)</value>
+  </data>
+  <data name="Auto_ThresholdConservative" xml:space="preserve">
+    <value>95% (Conservador)</value>
+  </data>
+  <data name="Settings_PurgeStandbyOnOneClick" xml:space="preserve">
+    <value>Purgar Standby List al usar 'Optimizar Todo (1-Clic)'</value>
+  </data>
+  <data name="Settings_PurgeStandbyDescription" xml:space="preserve">
+    <value>Solo con permisos de Administrador. No recomendado: la Standby List es la caché de disco de Windows y ya cuenta como memoria disponible. Vaciarla obliga a las apps a releer sus datos del disco, lo que suele hacerlas más lentas.</value>
+  </data>
+  <data name="Cache_SectionTitle" xml:space="preserve">
+    <value>⚡ CACHÉ DEL SISTEMA Y MONITOREO EN TIEMPO REAL</value>
+  </data>
+  <data name="Settings_FlushDns" xml:space="preserve">
+    <value>Vaciar caché DNS (ipconfig /flushdns) al limpiar caché</value>
+  </data>
+  <data name="Settings_FlushDnsDescription" xml:space="preserve">
+    <value>Refresca la resolución de nombres de red junto con la limpieza de archivos temporales (%TEMP% y Windows\Temp).</value>
+  </data>
+  <data name="Settings_IntervalLabel" xml:space="preserve">
+    <value>Frecuencia de actualización de gráficos y telemetría:</value>
+  </data>
+  <data name="Settings_IntervalFast" xml:space="preserve">
+    <value>⚡ 0.5s (Rápido)</value>
+  </data>
+  <data name="Settings_IntervalNormal" xml:space="preserve">
+    <value>⏱️ 1.0s (Estándar)</value>
+  </data>
+  <data name="Settings_IntervalEco" xml:space="preserve">
+    <value>🍃 2.0s (Ahorro)</value>
+  </data>
+  <data name="Settings_PersistenceTitle" xml:space="preserve">
+    <value>💾 Persistencia de Configuración</value>
+  </data>
+  <data name="Settings_PersistenceDescription" xml:space="preserve">
+    <value>El tema de color seleccionado y tus preferencias se guardan automáticamente en tu perfil local de Windows (%LocalAppData%\SylverOptimizer\settings.json) y se restauran al iniciar la aplicación.</value>
+  </data>
+  <data name="Theme_EmeraldCyber_Name" xml:space="preserve">
+    <value>Esmeralda Cyber</value>
+  </data>
+  <data name="Theme_EmeraldCyber_Subtitle" xml:space="preserve">
+    <value>Oscuro profundo con acentos verde neón y azul cian estilo AVG Cleaner.</value>
+  </data>
+  <data name="Theme_EmeraldCyber_Badge" xml:space="preserve">
+    <value>Predeterminado</value>
+  </data>
+  <data name="Theme_ArcticOcean_Name" xml:space="preserve">
+    <value>Océano Ártico</value>
+  </data>
+  <data name="Theme_ArcticOcean_Subtitle" xml:space="preserve">
+    <value>Azul marino profundo con acentos turquesa eléctrico y azul zafiro.</value>
+  </data>
+  <data name="Theme_ArcticOcean_Badge" xml:space="preserve">
+    <value>Azul / Cian</value>
+  </data>
+  <data name="Theme_AmethystNeon_Name" xml:space="preserve">
+    <value>Amatista Neón</value>
+  </data>
+  <data name="Theme_AmethystNeon_Subtitle" xml:space="preserve">
+    <value>Estética synthwave violeta oscuro con acentos púrpura neón y magenta.</value>
+  </data>
+  <data name="Theme_AmethystNeon_Badge" xml:space="preserve">
+    <value>Púrpura / Synth</value>
+  </data>
+  <data name="Theme_CrimsonGaming_Name" xml:space="preserve">
+    <value>Carmesí Gaming</value>
+  </data>
+  <data name="Theme_CrimsonGaming_Subtitle" xml:space="preserve">
+    <value>Alto contraste en negro obsidiana con acentos rojo rubí y naranja.</value>
+  </data>
+  <data name="Theme_CrimsonGaming_Badge" xml:space="preserve">
+    <value>Rojo / Gaming</value>
+  </data>
+  <data name="Theme_SolarAmber_Name" xml:space="preserve">
+    <value>Solar Dorado</value>
+  </data>
+  <data name="Theme_SolarAmber_Subtitle" xml:space="preserve">
+    <value>Carbón titanio con elegantes acentos en oro cálido y ámbar brillante.</value>
+  </data>
+  <data name="Theme_SolarAmber_Badge" xml:space="preserve">
+    <value>Ámbar / Oro</value>
+  </data>
+  <data name="Theme_NordicLight_Name" xml:space="preserve">
+    <value>Modo Claro Cristal</value>
+  </data>
+  <data name="Theme_NordicLight_Subtitle" xml:space="preserve">
+    <value>Interfaz clara y luminosa estilo Windows 11 Light con verde esmeralda y azul.</value>
+  </data>
+  <data name="Theme_NordicLight_Badge" xml:space="preserve">
+    <value>Modo Claro</value>
+  </data>
+  <data name="Theme_DarkGray_Name" xml:space="preserve">
+    <value>Gris Oscuro</value>
+  </data>
+  <data name="Theme_DarkGray_Subtitle" xml:space="preserve">
+    <value>Tonos grafito y pizarra neutros con acentos plata brillante y acero.</value>
+  </data>
+  <data name="Theme_DarkGray_Badge" xml:space="preserve">
+    <value>Gris / Grafito</value>
+  </data>
+  <data name="Theme_LightGray_Name" xml:space="preserve">
+    <value>Gris Claro</value>
+  </data>
+  <data name="Theme_LightGray_Subtitle" xml:space="preserve">
+    <value>Interfaz en tonos gris perla y aluminio suave de bajo cansancio visual.</value>
+  </data>
+  <data name="Theme_LightGray_Badge" xml:space="preserve">
+    <value>Gris / Plata</value>
+  </data>
+  <data name="Log_Started" xml:space="preserve">
+    <value>Aplicación iniciada. Monitoreando RAM y CPU mediante Win32 API (GlobalMemoryStatusEx / GetSystemTimes).</value>
+  </data>
+  <data name="Log_AdminMode" xml:space="preserve">
+    <value>Permisos de Administrador activos: Purga profunda de Standby List (NtSetSystemInformation) habilitada.</value>
+  </data>
+  <data name="Log_StandardUserMode" xml:space="preserve">
+    <value>Modo Usuario estándar activo: Liberación de Working Sets habilitada. Puedes elevar a Administrador para purgar la Standby List del kernel.</value>
+  </data>
+  <data name="Log_Cleared" xml:space="preserve">
+    <value>Registro de eventos limpiado.</value>
+  </data>
+  <data name="Log_ProcessesRefreshed" xml:space="preserve">
+    <value>Lista de procesos con mayor uso de RAM actualizada.</value>
+  </data>
+  <data name="Log_ElevationCancelled" xml:space="preserve">
+    <value>Elevación a Administrador cancelada por el usuario.</value>
+  </data>
+  <data name="Log_ErrorFormat" xml:space="preserve">
+    <value>[Error] {0} (detalles en {1})</value>
+    <comment>{0}: error text; {1}: path of errors.log</comment>
+  </data>
+  <data name="Error_UnexpectedFormat" xml:space="preserve">
+    <value>Error inesperado: {0}</value>
+    <comment>{0}: exception message</comment>
+  </data>
+  <data name="AutoLog_HighRamFormat" xml:space="preserve">
+    <value>[Auto-Optimización] Uso de RAM alto ({0:N1}% &gt;= {1}%). Liberando Working Sets inactivos...</value>
+    <comment>{0}: RAM usage in %; {1}: threshold in %</comment>
+  </data>
+  <data name="AutoLog_StillHighFormat" xml:space="preserve">
+    <value>[Auto-Optimización] La RAM sigue en {0:N1}%: no se volverá a recortar hasta que baje del {1:N0}%.</value>
+    <comment>{0}: RAM usage in %; {1}: level in % below which trimming is allowed again</comment>
+  </data>
+  <data name="AutoLog_WaitIncreasedFormat" xml:space="preserve">
+    <value>[Auto-Optimización] El recorte no bajó la RAM de forma duradera: la espera mínima entre recortes sube a {0}.</value>
+    <comment>{0}: wait time, for example "2 min"</comment>
+  </data>
+  <data name="OneClick_LogStart" xml:space="preserve">
+    <value>=== Iniciando Optimización Integral 1-Clic ===</value>
+  </data>
+  <data name="OneClick_LogDone" xml:space="preserve">
+    <value>=== Optimización Integral 1-Clic finalizada con éxito ===</value>
+  </data>
+  <data name="OneClick_DoneFormat" xml:space="preserve">
+    <value>✅ Optimización completada: memoria disponible +{0:N1} MB{1} y {2:N1} MB de archivos temporales eliminados{3}.</value>
+    <comment>{0}: MB of memory gained; {1}: OneClick_StandbySuffixFormat or empty; {2}: MB of temporary files deleted; {3}: OneClick_DnsSuffix or empty</comment>
+  </data>
+  <data name="OneClick_StandbySuffixFormat" xml:space="preserve">
+    <value>, {0:N1} MB de caché en espera descartados</value>
+    <comment>Starts with a comma and a space. {0}: MB of cache discarded</comment>
+  </data>
+  <data name="OneClick_DnsSuffix" xml:space="preserve">
+    <value> (+ DNS vaciada)</value>
+    <comment>Starts with a space</comment>
+  </data>
+  <data name="SettingsLog_AutoOnFormat" xml:space="preserve">
+    <value>[Configuración] Auto-optimización de RAM activada (umbral &gt;{0}%).</value>
+    <comment>{0}: threshold in %</comment>
+  </data>
+  <data name="SettingsLog_AutoOff" xml:space="preserve">
+    <value>[Configuración] Auto-optimización de RAM desactivada.</value>
+  </data>
+  <data name="SettingsLog_IntervalFormat" xml:space="preserve">
+    <value>[Configuración] Intervalo de actualización del monitor ajustado a {0:N1}s.</value>
+    <comment>{0}: interval in seconds</comment>
+  </data>
+  <data name="SettingsLog_DefaultsRestored" xml:space="preserve">
+    <value>[Configuración] Se han restaurado los ajustes predeterminados.</value>
+  </data>
+  <data name="Ram_ReleasedByKernelFormat" xml:space="preserve">
+    <value>Memoria disponible: +{0:N1} MB (el kernel recortó los working sets de todos los procesos).</value>
+    <comment>{0}: MB of memory gained</comment>
+  </data>
+  <data name="Ram_ReleasedFormat" xml:space="preserve">
+    <value>Memoria disponible: +{0:N1} MB ({1} procesos recortados, {2} omitidos por protección o falta de acceso).</value>
+    <comment>{0}: MB of memory gained; {1}: processes trimmed; {2}: processes skipped</comment>
+  </data>
+  <data name="Standby_NeedsAdmin" xml:space="preserve">
+    <value>Para vaciar la Standby List del kernel de Windows 11 se requieren permisos de Administrador. Haz clic en 'Elevar a Administrador' arriba a la derecha.</value>
+    <comment>The quoted button name must match Admin_Elevate</comment>
+  </data>
+  <data name="Standby_PurgedFormat" xml:space="preserve">
+    <value>Standby List vaciada: {0:N1} MB de caché descartados (memoria disponible: +{1:N1} MB).</value>
+    <comment>{0}: MB of cache discarded; {1}: MB of memory gained</comment>
+  </data>
+  <data name="Standby_AlmostEmptyFormat" xml:space="preserve">
+    <value>Standby List vaciada: la caché en espera ya estaba casi vacía (memoria disponible: +{0:N1} MB).</value>
+    <comment>{0}: MB of memory gained</comment>
+  </data>
+  <data name="Trim_ProtectedFormat" xml:space="preserve">
+    <value>El proceso '{0}' (PID {1}) está protegido por el sistema.</value>
+    <comment>{0}: process name; {1}: PID</comment>
+  </data>
+  <data name="Trim_DoneFormat" xml:space="preserve">
+    <value>Proceso '{0}' (PID {1}): working set reducido en {2:N1} MB; memoria disponible +{3:N1} MB.</value>
+    <comment>{0}: process name; {1}: PID; {2}: MB the working set dropped; {3}: MB of memory gained</comment>
+  </data>
+  <data name="Trim_FailedFormat" xml:space="preserve">
+    <value>No se pudo optimizar '{0}' (PID {1}): {2}</value>
+    <comment>{0}: process name; {1}: PID; {2}: exception message</comment>
+  </data>
+  <data name="Cache_ScanResultFormat" xml:space="preserve">
+    <value>Caché detectada: {0:N1} MB en {1:N0} archivos temporales con más de {2:N0} días.</value>
+    <comment>{0}: MB; {1}: files; {2}: minimum age in days</comment>
+  </data>
+  <data name="Cache_CleanResultFormat" xml:space="preserve">
+    <value>Caché del sistema limpiada: {0:N1} MB eliminados ({1:N0} archivos borrados, {2:N0} en uso omitidos, {3:N0} de menos de {4:N0} días conservados{5}).</value>
+    <comment>{0}: MB deleted; {1}: files deleted; {2}: files in use; {3}: recent files; {4}: days; {5}: Cache_DnsFlushedSuffix or empty</comment>
+  </data>
+  <data name="Cache_DnsFlushedSuffix" xml:space="preserve">
+    <value> + Caché DNS vaciada</value>
+    <comment>Starts with a space</comment>
+  </data>
+  <data name="App_AlreadyRunningAsAdmin" xml:space="preserve">
+    <value>SylverOptimizer ya está abierto como Administrador. Usa la ventana que ya está abierta.</value>
+  </data>
+  <data name="App_StartupFailedFormat" xml:space="preserve">
+    <value>SylverOptimizer no pudo iniciarse: {0}
+
+Detalles en {1}</value>
+    <comment>{0}: exception message; {1}: path of errors.log</comment>
+  </data>
+</root>

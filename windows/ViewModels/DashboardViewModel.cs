@@ -4,6 +4,7 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using System.Threading.Tasks;
+using SylverOptimizer.Resources;
 using SylverOptimizer.Services;
 
 namespace SylverOptimizer.ViewModels;
@@ -47,8 +48,8 @@ public sealed class DashboardViewModel : INotifyPropertyChanged
     private IReadOnlyList<ProcessMemoryItem> _topProcesses = Array.Empty<ProcessMemoryItem>();
     private double _sessionFreedRamMb;
     private double _sessionCleanedCacheMb;
-    private string _diskCacheSizeText = "Calculando...";
-    private string _lastActionBannerText = "Listo para liberar memoria RAM inactiva, purgar Standby List y limpiar caché temporal de Windows 11.";
+    private string _diskCacheSizeText = Strings.Cache_Calculating;
+    private string _lastActionBannerText = Strings.Banner_Ready;
     private bool _isBusy;
 
     public DashboardViewModel(
@@ -163,18 +164,17 @@ public sealed class DashboardViewModel : INotifyPropertyChanged
     /// <summary>Estado del sistema según la RAM (68 % / 85 %) y la CPU (70 % / 90 %).</summary>
     public static (LoadLevel Level, string Title) DescribeHealth(double ramPercent, double cpuPercent)
     {
-        string usage = $"(RAM {ramPercent:N0}% • CPU {cpuPercent:N0}%)";
         if (ramPercent >= 85.0 || cpuPercent >= 90.0)
         {
-            return (LoadLevel.High, $"Estado del Sistema: Carga Elevada {usage}");
+            return (LoadLevel.High, string.Format(Strings.Health_HighFormat, ramPercent, cpuPercent));
         }
 
         if (ramPercent >= 68.0 || cpuPercent >= 70.0)
         {
-            return (LoadLevel.Moderate, $"Estado del Sistema: Carga Moderada {usage}");
+            return (LoadLevel.Moderate, string.Format(Strings.Health_ModerateFormat, ramPercent, cpuPercent));
         }
 
-        return (LoadLevel.Normal, $"Estado del Sistema: Rendimiento Óptimo {usage}");
+        return (LoadLevel.Normal, string.Format(Strings.Health_OptimalFormat, ramPercent, cpuPercent));
     }
 
     // =========================================================================
@@ -193,7 +193,7 @@ public sealed class DashboardViewModel : INotifyPropertyChanged
     public void ClearLog()
     {
         ActivityLog.Clear();
-        AddLog("Registro de eventos limpiado.");
+        AddLog(Strings.Log_Cleared);
     }
 
     /// <summary>
@@ -202,7 +202,7 @@ public sealed class DashboardViewModel : INotifyPropertyChanged
     /// </summary>
     public void ReportUnexpectedError(string errorMessage)
     {
-        string text = $"Error inesperado: {errorMessage}";
+        string text = string.Format(Strings.Error_UnexpectedFormat, errorMessage);
         DateTime nowUtc = _utcNow();
         if (text == _lastErrorText && nowUtc - _lastErrorUtc < ErrorRepeatWindow)
         {
@@ -212,7 +212,7 @@ public sealed class DashboardViewModel : INotifyPropertyChanged
         _lastErrorText = text;
         _lastErrorUtc = nowUtc;
         LastActionBannerText = $"⚠️ {text}";
-        AddLog($"[Error] {text} (detalles en {ErrorLog.FilePath})");
+        AddLog(string.Format(Strings.Log_ErrorFormat, text, ErrorLog.FilePath));
     }
 
     // =========================================================================
@@ -222,10 +222,8 @@ public sealed class DashboardViewModel : INotifyPropertyChanged
     /// <summary>Registro de inicio, primera lectura de telemetría y lista de procesos.</summary>
     public async Task InitializeAsync()
     {
-        AddLog("Aplicación iniciada. Monitoreando RAM y CPU mediante Win32 API (GlobalMemoryStatusEx / GetSystemTimes).");
-        AddLog(IsRunningAsAdmin
-            ? "Permisos de Administrador activos: Purga profunda de Standby List (NtSetSystemInformation) habilitada."
-            : "Modo Usuario estándar activo: Liberación de Working Sets habilitada. Puedes elevar a Administrador para purgar la Standby List del kernel.");
+        AddLog(Strings.Log_Started);
+        AddLog(IsRunningAsAdmin ? Strings.Log_AdminMode : Strings.Log_StandardUserMode);
 
         RefreshTelemetry();
         await RefreshProcessesAsync();
@@ -267,19 +265,19 @@ public sealed class DashboardViewModel : INotifyPropertyChanged
             _autoOptimizePolicy.ShouldTrim(snapshot.RamUsagePercent, threshold, _utcNow()))
         {
             DateTime trimStartUtc = _utcNow();
-            AddLog($"[Auto-Optimización] Uso de RAM alto ({snapshot.RamUsagePercent:N1}% >= {threshold}%). Liberando Working Sets inactivos...");
+            AddLog(string.Format(Strings.AutoLog_HighRamFormat, snapshot.RamUsagePercent, threshold));
             var after = await ReleaseRamAsync();
 
             bool waitIncreased = _autoOptimizePolicy.RecordTrim(after.RamUsagePercent, threshold, trimStartUtc);
             double rearmBelow = threshold - AutoOptimizePolicy.RearmMarginPercent;
             if (after.RamUsagePercent >= rearmBelow)
             {
-                AddLog($"[Auto-Optimización] La RAM sigue en {after.RamUsagePercent:N1}%: no se volverá a recortar hasta que baje del {rearmBelow:N0}%.");
+                AddLog(string.Format(Strings.AutoLog_StillHighFormat, after.RamUsagePercent, rearmBelow));
             }
 
             if (waitIncreased)
             {
-                AddLog($"[Auto-Optimización] El recorte no bajó la RAM de forma duradera: la espera mínima entre recortes sube a {FormatCooldown(_autoOptimizePolicy.Cooldown)}.");
+                AddLog(string.Format(Strings.AutoLog_WaitIncreasedFormat, FormatCooldown(_autoOptimizePolicy.Cooldown)));
             }
         }
     }
@@ -289,7 +287,7 @@ public sealed class DashboardViewModel : INotifyPropertyChanged
         TopProcesses = await Task.Run(() => _monitor.GetTopRamProcesses(12));
         if (requestedByUser)
         {
-            AddLog("Lista de procesos con mayor uso de RAM actualizada.");
+            AddLog(Strings.Log_ProcessesRefreshed);
         }
     }
 
@@ -321,7 +319,7 @@ public sealed class DashboardViewModel : INotifyPropertyChanged
         IsBusy = true;
         try
         {
-            AddLog("=== Iniciando Optimización Integral 1-Clic ===");
+            AddLog(Strings.OneClick_LogStart);
 
             // 1. Liberar Working Sets de RAM
             var ramResult = await _optimizer.ReleaseRamWorkingSetsAsync();
@@ -353,12 +351,12 @@ public sealed class DashboardViewModel : INotifyPropertyChanged
             var postScan = await _optimizer.ScanSystemCacheAsync();
             DiskCacheSizeText = $"{postScan.TotalSizeMb:N1} MB";
 
-            string standbySuffix = standbyCacheMb > 0 ? $", {standbyCacheMb:N1} MB de caché en espera descartados" : "";
-            string dnsSuffix = diskResult.DnsFlushed ? " (+ DNS vaciada)" : "";
-            LastActionBannerText =
-                $"✅ Optimización completada: memoria disponible +{availableGainMb:N1} MB{standbySuffix} y {diskResult.FreedDiskMb:N1} MB de archivos temporales eliminados{dnsSuffix}.";
+            string standbySuffix = standbyCacheMb > 0 ? string.Format(Strings.OneClick_StandbySuffixFormat, standbyCacheMb) : "";
+            string dnsSuffix = diskResult.DnsFlushed ? Strings.OneClick_DnsSuffix : "";
+            LastActionBannerText = string.Format(
+                Strings.OneClick_DoneFormat, availableGainMb, standbySuffix, diskResult.FreedDiskMb, dnsSuffix);
 
-            AddLog("=== Optimización Integral 1-Clic finalizada con éxito ===");
+            AddLog(Strings.OneClick_LogDone);
         }
         finally
         {
@@ -436,7 +434,7 @@ public sealed class DashboardViewModel : INotifyPropertyChanged
         IsBusy = true;
         try
         {
-            DiskCacheSizeText = "Escaneando...";
+            DiskCacheSizeText = Strings.Cache_Scanning;
             var scan = await _optimizer.ScanSystemCacheAsync();
             DiskCacheSizeText = $"{scan.TotalSizeMb:N1} MB";
             LastActionBannerText = $"🔍 {scan.DetailsMessage}";
@@ -513,7 +511,7 @@ public sealed class DashboardViewModel : INotifyPropertyChanged
             return true;
         }
 
-        AddLog("Elevación a Administrador cancelada por el usuario.");
+        AddLog(Strings.Log_ElevationCancelled);
         return false;
     }
 
@@ -531,8 +529,8 @@ public sealed class DashboardViewModel : INotifyPropertyChanged
         }
 
         AddLog(enabled
-            ? $"[Configuración] Auto-optimización de RAM activada (umbral >{Settings.AutoOptimizeThresholdPercent}%)."
-            : "[Configuración] Auto-optimización de RAM desactivada.");
+            ? string.Format(Strings.SettingsLog_AutoOnFormat, Settings.AutoOptimizeThresholdPercent)
+            : Strings.SettingsLog_AutoOff);
     }
 
     public void SetAutoOptimizeThreshold(int thresholdPercent)
@@ -552,13 +550,13 @@ public sealed class DashboardViewModel : INotifyPropertyChanged
     {
         Settings.TelemetryIntervalMs = intervalMs;
         _settings.SaveSettings();
-        AddLog($"[Configuración] Intervalo de actualización del monitor ajustado a {intervalMs / 1000.0:N1}s.");
+        AddLog(string.Format(Strings.SettingsLog_IntervalFormat, intervalMs / 1000.0));
     }
 
     public void ResetDefaults()
     {
         _settings.ResetToDefaults();
-        AddLog("[Configuración] Se han restaurado los ajustes predeterminados.");
+        AddLog(Strings.SettingsLog_DefaultsRestored);
     }
 
     private void SetField<T>(ref T field, T value, [CallerMemberName] string? propertyName = null)

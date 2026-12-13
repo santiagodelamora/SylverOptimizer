@@ -44,7 +44,14 @@ class SylverOptimizerViewModelTest {
         monitor: FakeMonitor = FakeMonitor(),
         optimizer: FakeOptimizer = FakeOptimizer(),
         clock: () -> Long = { 1_767_225_600_000L }
-    ) = SylverOptimizerViewModel(settings, monitor, optimizer, ioDispatcher = dispatcher, clockMs = clock)
+    ) = SylverOptimizerViewModel(
+        settings,
+        monitor,
+        optimizer,
+        strings = SpanishUiStrings,
+        ioDispatcher = dispatcher,
+        clockMs = clock
+    )
 
     @Test
     fun startupLogsTheAndroid14NoteWhenClosingIsNotAllowed() {
@@ -183,7 +190,7 @@ class SylverOptimizerViewModelTest {
 }
 
 private fun testTheme(id: String) = ColorThemeDefinition(
-    id, id, "", "",
+    id, 0, 0, 0,
     Color.Black, Color.Black, Color.Black, Color.Black, Color.Black, Color.Black,
     Color.Black, Color.Black, Color.Black, Color.Black, Color.Black, Color.Black,
     Color.Black, Color.Black, Color.Black, Color.Black, Color.Black, Color.Black,

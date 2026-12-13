@@ -2,6 +2,7 @@ using System;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Threading;
+using SylverOptimizer.Resources;
 using SylverOptimizer.Services;
 
 namespace SylverOptimizer;
@@ -28,7 +29,7 @@ public partial class App : Application
             if (!SingleInstanceGuard.SignalExistingInstance())
             {
                 MessageBox.Show(
-                    "SylverOptimizer ya está abierto como Administrador. Usa la ventana que ya está abierta.",
+                    Strings.App_AlreadyRunningAsAdmin,
                     "SylverOptimizer",
                     MessageBoxButton.OK,
                     MessageBoxImage.Information);
@@ -90,7 +91,7 @@ public partial class App : Application
 
         // Falló el arranque de la ventana: seguir abierta dejaría la app corriendo sin interfaz
         MessageBox.Show(
-            $"SylverOptimizer no pudo iniciarse: {e.Exception.Message}\n\nDetalles en {ErrorLog.FilePath}",
+            string.Format(Strings.App_StartupFailedFormat, e.Exception.Message, ErrorLog.FilePath),
             "SylverOptimizer",
             MessageBoxButton.OK,
             MessageBoxImage.Error);

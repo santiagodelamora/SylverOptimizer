@@ -7,6 +7,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Shapes;
 using System.Windows.Threading;
+using SylverOptimizer.Resources;
 using SylverOptimizer.Services;
 using SylverOptimizer.ViewModels;
 
@@ -65,20 +66,21 @@ public partial class MainWindow : Window
     private void ConfigureHeaderAndPrivilegeState()
     {
         CpuModelPopupText.Text = _viewModel.CpuModelName;
-        CpuDetailsPopupText.Text = $"{_viewModel.LogicalCores} Núcleos Lógicos • Arquitectura x64";
-        CpuInfoButton.ToolTip = $"Ver modelo de CPU: {_viewModel.CpuModelName}";
-        CpuCoresShortText.Text = $"{_viewModel.LogicalCores} Núcleos Lógicos";
+        CpuDetailsPopupText.Text = string.Format(Strings.Cpu_PopupDetailsFormat, _viewModel.LogicalCores);
+        CpuInfoButton.ToolTip = string.Format(Strings.Cpu_InfoButtonToolTipFormat, _viewModel.CpuModelName);
+        CpuCoresShortText.Text = string.Format(Strings.Cpu_LogicalCoresFormat, _viewModel.LogicalCores);
+        RamTotalHeaderLabel.Text = string.Format(Strings.Ram_TotalFormat, 0.0);
 
         if (_viewModel.IsRunningAsAdmin)
         {
-            AdminElevateButton.Content = "⚡ Modo Administrador Activo";
+            AdminElevateButton.Content = Strings.Admin_Active;
             AdminElevateButton.IsEnabled = false;
             AdminElevateButton.Foreground = _currentAccentPrimaryBrush;
         }
         else
         {
-            AdminElevateButton.Content = "🛡️ Elevar a Administrador (Standby List)";
-            AdminElevateButton.ToolTip = "Reinicia la aplicación con permisos de Administrador para desbloquear el vaciado de la Standby List del kernel y la limpieza de C:\\Windows\\Temp.";
+            AdminElevateButton.Content = Strings.Admin_Elevate;
+            AdminElevateButton.ToolTip = Strings.Admin_ElevateToolTip;
         }
     }
 
@@ -303,7 +305,7 @@ public partial class MainWindow : Window
         bannerGrad.GradientStops.Add(new GradientStop(theme.BannerGradEnd, 1.0));
         Resources["BannerGradientBrush"] = bannerGrad;
 
-        SelectedThemeSummaryText.Text = $"Tema activo: {theme.Name}";
+        SelectedThemeSummaryText.Text = string.Format(Strings.Themes_ActiveFormat, theme.Name);
 
         if (_viewModel.IsRunningAsAdmin)
         {
@@ -407,7 +409,7 @@ public partial class MainWindow : Window
 
         if (AutoOptimizeCheckBox != null)
         {
-            AutoOptimizeCheckBox.Content = $"Auto-liberar RAM (>{threshold}%)";
+            AutoOptimizeCheckBox.Content = string.Format(Strings.AutoOptimize_QuickToggleFormat, threshold);
         }
     }
 
@@ -430,8 +432,8 @@ public partial class MainWindow : Window
         if (CleanDiskCacheButton != null)
         {
             CleanDiskCacheButton.Content = flushDns
-                ? "🗑️ Limpiar Caché Temporal + DNS"
-                : "🗑️ Limpiar Caché Temporal";
+                ? Strings.Cache_CleanButtonWithDns
+                : Strings.Cache_CleanButton;
         }
     }
 
@@ -479,7 +481,7 @@ public partial class MainWindow : Window
         }
 
         // Actualizar etiquetas de RAM
-        RamTotalHeaderLabel.Text = $"{snap.TotalRamGb:N1} GB Totales";
+        RamTotalHeaderLabel.Text = string.Format(Strings.Ram_TotalFormat, snap.TotalRamGb);
         RamPercentText.Text = $"{snap.RamUsagePercent:N0}%";
         RamUsedShortText.Text = $"{snap.UsedRamGb:N1} / {snap.TotalRamGb:N1} GB";
         RamUsedDetailText.Text = $"{snap.UsedRamGb:N2} GB";
@@ -604,15 +606,14 @@ public partial class MainWindow : Window
 
     private async void OneClickOptimizeButton_Click(object sender, RoutedEventArgs e)
     {
-        string originalText = OneClickOptimizeButton.Content?.ToString() ?? "🚀 OPTIMIZAR TODO (1-CLIC)";
-        OneClickOptimizeButton.Content = "⏳ OPTIMIZANDO SISTEMA...";
+        OneClickOptimizeButton.Content = Strings.OneClick_Busy;
         try
         {
             await _viewModel.OneClickOptimizeAsync();
         }
         finally
         {
-            OneClickOptimizeButton.Content = originalText;
+            OneClickOptimizeButton.Content = Strings.OneClick_Button;
         }
     }
 

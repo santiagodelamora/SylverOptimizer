@@ -28,6 +28,9 @@ Bienvenido al manual oficial de usuario de **SylverOptimizer**, una suite nativa
 ### Antes de empezar: qué esperar
 Windows y Android ya administran la memoria por su cuenta. La memoria "en caché" o "en espera" cuenta como disponible y se reutiliza en cuanto una app la necesita, así que liberarla rara vez hace más rápido el equipo. SylverOptimizer muestra **mediciones reales**: si una acción no libera memoria medible, lo dice; si algo no se puede medir, muestra `N/D`.
 
+### Idioma de la interfaz
+SylverOptimizer sigue el idioma del sistema: se muestra en **inglés** si Windows o Android está en inglés, y en **español** si está en español o en cualquier otro idioma. Este manual nombra los botones como aparecen en español; el [manual en inglés](./USER_MANUAL.en.md) los nombra como aparecen en inglés.
+
 ### ¿Cómo funciona sin poner en riesgo tu dispositivo?
 SylverOptimizer usa solo las APIs oficiales de cada sistema operativo:
 

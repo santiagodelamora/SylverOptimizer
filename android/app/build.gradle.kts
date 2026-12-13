@@ -97,6 +97,11 @@ android {
     }
 }
 
+// The text tests read res/values*/strings.xml from disk: without this, Gradle skips them when only a text changes
+tasks.withType<Test>().configureEach {
+    inputs.dir("src/main/res").withPathSensitivity(PathSensitivity.RELATIVE)
+}
+
 dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)

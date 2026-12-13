@@ -13,6 +13,7 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.sylveroptimizer.android.services.AppSettingsService
 import com.sylveroptimizer.android.services.OptimizerService
 import com.sylveroptimizer.android.services.SystemMonitorService
+import com.sylveroptimizer.android.ui.AndroidUiStrings
 import com.sylveroptimizer.android.ui.SylverOptimizerScreen
 import com.sylveroptimizer.android.ui.SylverOptimizerViewModel
 
@@ -25,7 +26,8 @@ class MainActivity : ComponentActivity() {
                 SylverOptimizerViewModel(
                     settingsStore = AppSettingsService(applicationContext),
                     monitor = SystemMonitorService(applicationContext),
-                    optimizer = OptimizerService(applicationContext)
+                    optimizer = OptimizerService(applicationContext),
+                    strings = AndroidUiStrings(applicationContext)
                 )
             }
         }
