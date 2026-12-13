@@ -91,6 +91,41 @@ cd ../android
 - **Documentación Bilingüe:** Si tu cambio modifica la interfaz o añade una funcionalidad visible para el usuario, actualiza tanto la documentación en español ([`README.md`](./README.md), [`MANUAL_DE_USUARIO.md`](./MANUAL_DE_USUARIO.md)) como en inglés ([`README.en.md`](./README.en.md), [`USER_MANUAL.en.md`](./USER_MANUAL.en.md)).
 - **Licencia (`GNU GPLv3`):** Al enviar una contribución a este repositorio, aceptas que tu código sea distribuido bajo los términos de la licencia **[GNU General Public License v3.0](./LICENSE)**.
 
+### 6. Publicar una Release (mantenedores)
+
+Las releases las publica [`.github/workflows/release.yml`](./.github/workflows/release.yml) cuando se sube un tag `vX.Y.Z`. El workflow compila el instalador de Windows y el APK firmado de Android, y los publica en *GitHub Releases*.
+
+**Requisitos:**
+- Permiso de escritura en el repositorio y [GitHub CLI](https://cli.github.com/) (`gh`) para revisar el resultado.
+- Los secrets de firma de Android en *Settings → Secrets and variables → Actions*: `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` y `ANDROID_KEY_PASSWORD`. Si falta alguno, el release falla: un APK firmado con otra llave no se instala encima de las versiones publicadas.
+
+**Pasos:**
+1. En `desarrollo`, cambia el número del archivo [`VERSION`](./VERSION) siguiendo `MAYOR.MENOR.PARCHE` (menor y parche deben ser menores que 100, porque de ellos sale el `versionCode` de Android). Haz commit y súbelo:
+   ```text
+   chore: bump version to 1.3.0 / subir la versión a 1.3.0
+   ```
+2. Abre un Pull Request de `desarrollo` a `estable`, espera a que pase el CI y fusiónalo.
+3. Crea un tag anotado sobre la punta de `estable` y súbelo. El tag debe ser `v` + el contenido de `VERSION`:
+   ```powershell
+   git fetch origin
+   git tag -a v1.3.0 origin/estable -m "SylverOptimizer v1.3.0"
+   git push origin v1.3.0
+   ```
+4. Sigue el workflow y revisa la release publicada:
+   ```powershell
+   gh run list --workflow release.yml --limit 1
+   gh release view v1.3.0
+   ```
+
+**Qué se publica:**
+- `SylverOptimizer_Setup_vX.Y.Z.exe` y `SylverOptimizer_Android_vX.Y.Z.apk`, más copias con nombre fijo (`SylverOptimizer_Setup.exe` y `SylverOptimizer_Android.apk`). Los enlaces `releases/latest/download/` del README apuntan a las copias de nombre fijo, así que no hay que cambiarlos entre versiones.
+- Notas de la release generadas a partir de los Pull Requests fusionados desde la release anterior.
+
+**Si algo falla:**
+- *La versión X.Y.Z no coincide con el archivo VERSION*: el tag no corresponde a `VERSION` en `estable`. Borra el tag (`git push origin :refs/tags/vX.Y.Z` y `git tag -d vX.Y.Z`), corrige `VERSION` por el flujo normal y vuelve a crear el tag.
+- *Faltan secrets de firma de Android*: configura los cuatro secrets y vuelve a ejecutar el workflow fallido desde la pestaña *Actions*.
+- Ejecutar el workflow a mano (*Run workflow*, con la versión como entrada) solo compila y sube los instaladores como artefactos del workflow; no publica la release.
+
 ---
 
 ## 🇺🇸 English — Contribution Guide
@@ -170,4 +205,39 @@ cd ../android
 - **Dynamic Color Themes:** Any new UI elements in [`windows/MainWindow.xaml`](./windows/MainWindow.xaml) or [`android/`](./android) must adapt seamlessly to all **8 color themes** defined in [`windows/Services/AppSettingsService.cs`](./windows/Services/AppSettingsService.cs) and [`android/app/src/main/java/com/sylveroptimizer/android/services/AppSettingsService.kt`](./android/app/src/main/java/com/sylveroptimizer/android/services/AppSettingsService.kt).
 - **Bilingual Documentation:** User-facing changes should be reflected in both the Spanish ([`README.md`](./README.md), [`MANUAL_DE_USUARIO.md`](./MANUAL_DE_USUARIO.md)) and English ([`README.en.md`](./README.en.md), [`USER_MANUAL.en.md`](./USER_MANUAL.en.md)) documentation.
 - **License (`GNU GPLv3`):** By submitting a contribution to this repository, you agree that your work will be licensed under the **[GNU General Public License v3.0](./LICENSE)**.
+
+### 6. Publishing a Release (maintainers)
+
+Releases are published by [`.github/workflows/release.yml`](./.github/workflows/release.yml) when a `vX.Y.Z` tag is pushed. The workflow builds the Windows installer and the signed Android APK, and publishes them on *GitHub Releases*.
+
+**Requirements:**
+- Write access to the repository and [GitHub CLI](https://cli.github.com/) (`gh`) to check the result.
+- The Android signing secrets under *Settings → Secrets and variables → Actions*: `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` and `ANDROID_KEY_PASSWORD`. If any is missing, the release fails: an APK signed with a different key does not install over the published versions.
+
+**Steps:**
+1. On `desarrollo`, change the number in the [`VERSION`](./VERSION) file following `MAJOR.MINOR.PATCH` (minor and patch must be below 100, because the Android `versionCode` is built from them). Commit and push it:
+   ```text
+   chore: bump version to 1.3.0 / subir la versión a 1.3.0
+   ```
+2. Open a Pull Request from `desarrollo` to `estable`, wait for CI to pass and merge it.
+3. Create an annotated tag on the tip of `estable` and push it. The tag must be `v` + the contents of `VERSION`:
+   ```powershell
+   git fetch origin
+   git tag -a v1.3.0 origin/estable -m "SylverOptimizer v1.3.0"
+   git push origin v1.3.0
+   ```
+4. Follow the workflow and check the published release:
+   ```powershell
+   gh run list --workflow release.yml --limit 1
+   gh release view v1.3.0
+   ```
+
+**What gets published:**
+- `SylverOptimizer_Setup_vX.Y.Z.exe` and `SylverOptimizer_Android_vX.Y.Z.apk`, plus fixed-name copies (`SylverOptimizer_Setup.exe` and `SylverOptimizer_Android.apk`). The README's `releases/latest/download/` links point to the fixed-name copies, so they do not change between versions.
+- Release notes generated from the Pull Requests merged since the previous release.
+
+**If something fails:**
+- *La versión X.Y.Z no coincide con el archivo VERSION* (the workflow errors are in Spanish): the tag does not match `VERSION` on `estable`. Delete the tag (`git push origin :refs/tags/vX.Y.Z` and `git tag -d vX.Y.Z`), fix `VERSION` through the normal flow and create the tag again.
+- *Faltan secrets de firma de Android*: set the four secrets and re-run the failed workflow from the *Actions* tab.
+- Running the workflow manually (*Run workflow*, with the version as input) only builds the installers and uploads them as workflow artifacts; it does not publish the release.
 
