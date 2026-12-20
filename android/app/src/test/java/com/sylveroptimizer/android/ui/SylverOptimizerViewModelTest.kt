@@ -11,6 +11,7 @@ import com.sylveroptimizer.android.services.RecentAppItem
 import com.sylveroptimizer.android.services.SettingsStore
 import com.sylveroptimizer.android.services.SystemMetricsSnapshot
 import com.sylveroptimizer.android.services.SystemMonitor
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -183,6 +184,49 @@ class SylverOptimizerViewModelTest {
     }
 
     @Test
+    fun trimAppMarksBusyAndBlocksConcurrentActions() {
+        val trimGate = CompletableDeferred<Triple<Boolean, Double, String>>()
+        val optimizer = FakeOptimizer(trimGate = trimGate)
+        val vm = createViewModel(optimizer = optimizer)
+        val item = RecentAppItem("com.example.app", "Example", 0L)
+
+        vm.trimApp(item)
+        assertTrue(vm.isBusy)
+
+        // Rapid taps and other actions must not overlap the measurement window while trimming
+        vm.trimApp(item)
+        vm.releaseRam()
+        vm.oneClickOptimize()
+
+        trimGate.complete(Triple(true, 8.5, "trim ok"))
+
+        assertFalse(vm.isBusy)
+        assertEquals(1, optimizer.trimCalls)
+        assertEquals(0, optimizer.releaseCalls)
+        assertEquals(8.5, vm.sessionFreedRamMb, 0.0)
+        assertEquals("✅ trim ok", vm.lastActionBannerText)
+    }
+
+    @Test
+    fun trimAppIsIgnoredWhileAnotherActionIsRunning() {
+        val releaseGate = CompletableDeferred<RamOptimizationResult>()
+        val optimizer = FakeOptimizer(releaseGate = releaseGate)
+        val vm = createViewModel(optimizer = optimizer)
+        val item = RecentAppItem("com.example.app", "Example", 0L)
+
+        vm.releaseRam()
+        assertTrue(vm.isBusy)
+
+        vm.trimApp(item)
+
+        releaseGate.complete(RamOptimizationResult(true, 3, 5.0, "release"))
+
+        assertFalse(vm.isBusy)
+        assertEquals(1, optimizer.releaseCalls)
+        assertEquals(0, optimizer.trimCalls)
+    }
+
+    @Test
     fun formatSessionCounterSwitchesToGigabytes() {
         assertEquals("512.0 MB", formatSessionCounter(512.0))
         assertEquals("1.50 GB", formatSessionCounter(1536.0))
@@ -246,14 +290,17 @@ private class FakeOptimizer(
     override val canCloseOtherApps: Boolean = true,
     private val releaseGainMb: Double = 0.0,
     private val purgeGainMb: Double = 0.0,
-    private val cleanedMb: Double = 0.0
+    private val cleanedMb: Double = 0.0,
+    private val releaseGate: CompletableDeferred<RamOptimizationResult>? = null,
+    private val trimGate: CompletableDeferred<Triple<Boolean, Double, String>>? = null
 ) : RamOptimizer {
     var releaseCalls = 0
     var purgeCalls = 0
+    var trimCalls = 0
 
     override suspend fun releaseRamWorkingSetsAsync(): RamOptimizationResult {
         releaseCalls++
-        return RamOptimizationResult(true, 3, releaseGainMb, "release")
+        return releaseGate?.await() ?: RamOptimizationResult(true, 3, releaseGainMb, "release")
     }
 
     override suspend fun purgeRamStandbyCacheAsync(): RamOptimizationResult {
@@ -261,7 +308,11 @@ private class FakeOptimizer(
         return RamOptimizationResult(true, 2, purgeGainMb, "purge")
     }
 
-    override suspend fun trimSingleProcess(packageName: String, appName: String) = Triple(true, 1.0, "trim")
+    override suspend fun trimSingleProcess(packageName: String, appName: String): Triple<Boolean, Double, String> {
+        trimCalls++
+        return trimGate?.await() ?: Triple(true, 1.0, "trim")
+    }
+
     override suspend fun scanAppCacheAsync() = DiskCacheScanResult(0, 0.0, "scan")
     override suspend fun cleanAppCacheAsync() = DiskCacheCleanResult(1, 0, cleanedMb, "clean")
 }

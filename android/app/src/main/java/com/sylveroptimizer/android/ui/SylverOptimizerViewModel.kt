@@ -324,17 +324,15 @@ class SylverOptimizerViewModel(
         diskCacheSizeText = String.format(Locale.US, "%.2f MB", scanAfter.totalSizeMb)
     }
 
-    fun trimApp(item: RecentAppItem) {
-        viewModelScope.launch {
-            val (ok, freedMb, msg) = optimizer.trimSingleProcess(item.packageName, item.appName)
-            if (ok && freedMb > 0) {
-                sessionFreedRamMb += freedMb
-            }
-            lastActionBannerText = if (ok) "✅ $msg" else "ℹ️ $msg"
-            addLog(msg)
-            snapshot = monitor.getMetricsSnapshotAsync()
-            refreshRecentApps()
+    fun trimApp(item: RecentAppItem) = launchExclusive {
+        val (ok, freedMb, msg) = optimizer.trimSingleProcess(item.packageName, item.appName)
+        if (ok && freedMb > 0) {
+            sessionFreedRamMb += freedMb
         }
+        lastActionBannerText = if (ok) "✅ $msg" else "ℹ️ $msg"
+        addLog(msg)
+        snapshot = monitor.getMetricsSnapshotAsync()
+        refreshRecentApps()
     }
 
     // =========================================================================
