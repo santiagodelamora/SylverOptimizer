@@ -7,17 +7,29 @@
     <uses-permission
         android:name="android.permission.PACKAGE_USAGE_STATS"
         tools:ignore="ProtectedPermissions" />
+    <!--
+        Required for package visibility across installed apps:
+        - OptimizerService calls PackageManager.getInstalledApplications on Android 8-13 (API 26-33)
+          when requesting background or cached process termination.
+        - SystemMonitorService.getRecentlyUsedApps resolves package names, application flags
+          (such as FLAG_STOPPED), labels, and launch intents for packages returned by
+          UsageStatsManager across all supported Android versions (API 26-35).
+        SylverOptimizer is distributed directly via GitHub Releases rather than Google Play.
+    -->
     <uses-permission
         android:name="android.permission.QUERY_ALL_PACKAGES"
         tools:ignore="QueryAllPackagesPermission" />
 
     <application
         android:allowBackup="true"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="@xml/backup_rules"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
-        android:theme="@style/Theme.SylverOptimizer">
+        android:theme="@style/Theme.SylverOptimizer"
+        tools:targetApi="31">
         <activity
             android:name=".MainActivity"
             android:configChanges="orientation|screenSize|screenLayout|keyboardHidden"

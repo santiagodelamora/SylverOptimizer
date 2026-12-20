@@ -17,7 +17,7 @@ The user-facing description of every feature is in [`README.md`](./README.md) an
 - `windows/`
   - `Services/`: Windows services and their interfaces (`ServiceContracts.cs`). `NativeMethods.cs` holds every P/Invoke signature.
   - `ViewModels/DashboardViewModel.cs`: dashboard state and logic, with no WPF dependency.
-  - `MainWindow.xaml` / `.xaml.cs`: only shows the ViewModel state and applies the color themes.
+  - `MainWindow.xaml` / `.xaml.cs` and `Views/` (`DashboardView`, `SettingsView`): only show the ViewModel state and apply the color themes (`Resources/Styles.xaml` holds the default brushes and shared styles merged in `App.xaml`).
   - `App.xaml.cs`: single instance (`SingleInstanceGuard`) and global error handling (`ErrorLog`, writes `%LocalAppData%\SylverOptimizer\errors.log`).
   - `Resources/Strings.resx` (Spanish, default) and `Strings.en.resx` (English): UI texts. The typed `Strings` class is generated into `obj\` at build time. Do not add a `Strings.Designer.cs`.
   - `Installer/SylverOptimizer.iss`: Inno Setup 6 installer, in English and Spanish.
@@ -25,7 +25,7 @@ The user-facing description of every feature is in [`README.md`](./README.md) an
 - `android/app/src/main/java/com/sylveroptimizer/android/`
   - `services/`: Android services and their interfaces (`ServiceContracts.kt`).
   - `ui/SylverOptimizerViewModel.kt`: state and logic. It gets its texts through `UiStrings`, so it needs no `Context`.
-  - `ui/SylverOptimizerScreen.kt`, `ui/TelemetryWidgets.kt`: Compose UI.
+  - `ui/SylverOptimizerScreen.kt`, `ui/DashboardSection.kt`, `ui/SettingsSection.kt`, `ui/TelemetryWidgets.kt`: Compose UI.
 - `android/app/src/main/res/values/strings.xml` (Spanish, default) and `values-en/strings.xml` (English): UI texts.
 - `android/app/src/test/`: JUnit tests.
 - `.github/workflows/ci.yml`: builds and tests both apps on every push and Pull Request to `desarrollo` and `estable`.

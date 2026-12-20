@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Explicit Auto Backup allowlist for Android 8.0-11 (API 26-30).
+    Only user preferences stored by AppSettingsService (PREFS_NAME = "sylver_optimizer_settings")
+    are backed up; all other files and domains are excluded.
+-->
+<full-backup-content>
+    <include domain="sharedpref" path="sylver_optimizer_settings.xml" />
+</full-backup-content>

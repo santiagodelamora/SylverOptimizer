@@ -1,0 +1,123 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- Default color palette (updated dynamically at runtime by the theme selector) -->
+    <SolidColorBrush x:Key="WindowBgBrush" Color="#0D1117"/>
+    <SolidColorBrush x:Key="CardBgBrush" Color="#161B22"/>
+    <SolidColorBrush x:Key="CardBorderBrush" Color="#262C36"/>
+    <SolidColorBrush x:Key="SubCardBgBrush" Color="#0F141C"/>
+    <SolidColorBrush x:Key="SubCardBorderBrush" Color="#21262D"/>
+    <SolidColorBrush x:Key="LogBgBrush" Color="#0A0E14"/>
+    <SolidColorBrush x:Key="TextPrimaryBrush" Color="#F0F6FC"/>
+    <SolidColorBrush x:Key="TextSecondaryBrush" Color="#8B949E"/>
+    <SolidColorBrush x:Key="TextMutedBrush" Color="#6E7681"/>
+
+    <SolidColorBrush x:Key="AccentGreenBrush" Color="#00E676"/>
+    <SolidColorBrush x:Key="AccentPrimaryButtonBgBrush" Color="#00C853"/>
+    <SolidColorBrush x:Key="AccentPrimaryButtonFgBrush" Color="#07120B"/>
+
+    <SolidColorBrush x:Key="AccentCyanBrush" Color="#00B0FF"/>
+    <SolidColorBrush x:Key="AccentSecondaryBgBrush" Color="#112A3E"/>
+    <SolidColorBrush x:Key="AccentSecondaryBorderBrush" Color="#0091EA"/>
+    <SolidColorBrush x:Key="AccentSecondaryFgBrush" Color="#40C4FF"/>
+
+    <SolidColorBrush x:Key="AccentPurpleBrush" Color="#D2A8FF"/>
+
+    <SolidColorBrush x:Key="SecondaryButtonBgBrush" Color="#21262D"/>
+    <SolidColorBrush x:Key="SecondaryButtonHoverBgBrush" Color="#29323D"/>
+    <SolidColorBrush x:Key="SecondaryButtonBorderBrush" Color="#30363D"/>
+
+    <SolidColorBrush x:Key="BannerBorderBrush" Color="#263545"/>
+    <SolidColorBrush x:Key="RamChartAreaBrush" Color="#2800E676"/>
+    <SolidColorBrush x:Key="CpuChartAreaBrush" Color="#2800B0FF"/>
+
+    <LinearGradientBrush x:Key="LogoGradientBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#00E676" Offset="0"/>
+        <GradientStop Color="#00B0FF" Offset="1"/>
+    </LinearGradientBrush>
+
+    <LinearGradientBrush x:Key="BannerGradientBrush" StartPoint="0,0" EndPoint="1,0">
+        <GradientStop Color="#13222E" Offset="0"/>
+        <GradientStop Color="#161B22" Offset="0.55"/>
+        <GradientStop Color="#122723" Offset="1"/>
+    </LinearGradientBrush>
+
+    <!-- Primary action button style (theme primary accent) -->
+    <Style x:Key="PrimaryActionButton" TargetType="Button">
+        <Setter Property="Background" Value="{DynamicResource AccentPrimaryButtonBgBrush}"/>
+        <Setter Property="Foreground" Value="{DynamicResource AccentPrimaryButtonFgBrush}"/>
+        <Setter Property="FontWeight" Value="Bold"/>
+        <Setter Property="FontSize" Value="13"/>
+        <Setter Property="Padding" Value="18,10"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="BorderThickness" Value="0"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="border"
+                            Background="{TemplateBinding Background}"
+                            CornerRadius="8"
+                            Padding="{TemplateBinding Padding}">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="border" Property="Background" Value="{DynamicResource AccentGreenBrush}"/>
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="border" Property="Opacity" Value="0.85"/>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="border" Property="Opacity" Value="0.45"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Secondary action button style -->
+    <Style x:Key="SecondaryActionButton" TargetType="Button">
+        <Setter Property="Background" Value="{DynamicResource SecondaryButtonBgBrush}"/>
+        <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource SecondaryButtonBorderBrush}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="FontSize" Value="12.5"/>
+        <Setter Property="Padding" Value="14,8"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="border"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="7"
+                            Padding="{TemplateBinding Padding}">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="border" Property="Background" Value="{DynamicResource SecondaryButtonHoverBgBrush}"/>
+                            <Setter TargetName="border" Property="BorderBrush" Value="{DynamicResource AccentCyanBrush}"/>
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="border" Property="Opacity" Value="0.8"/>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="border" Property="Opacity" Value="0.45"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Secondary-accent action button style -->
+    <Style x:Key="CyanActionButton" TargetType="Button" BasedOn="{StaticResource SecondaryActionButton}">
+        <Setter Property="Background" Value="{DynamicResource AccentSecondaryBgBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource AccentSecondaryBorderBrush}"/>
+        <Setter Property="Foreground" Value="{DynamicResource AccentSecondaryFgBrush}"/>
+    </Style>
+</ResourceDictionary>

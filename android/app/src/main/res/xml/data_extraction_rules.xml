@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Explicit backup and device-transfer allowlist for Android 12+ (API 31-35).
+    Only user preferences stored by AppSettingsService (PREFS_NAME = "sylver_optimizer_settings")
+    are included in cloud backups and device transfers; all other files and domains are excluded.
+-->
+<data-extraction-rules>
+    <cloud-backup>
+        <include domain="sharedpref" path="sylver_optimizer_settings.xml" />
+    </cloud-backup>
+    <device-transfer>
+        <include domain="sharedpref" path="sylver_optimizer_settings.xml" />
+    </device-transfer>
+</data-extraction-rules>

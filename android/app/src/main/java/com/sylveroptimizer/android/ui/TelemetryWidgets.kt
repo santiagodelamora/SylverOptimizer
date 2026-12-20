@@ -39,6 +39,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.sylveroptimizer.android.R
 import com.sylveroptimizer.android.services.ColorThemeDefinition
+import com.sylveroptimizer.android.services.SystemMetricsSnapshot
+import java.util.Locale
 
 val ColorWarningAmber = Color(0xFFFFB300)
 val ColorCriticalRed = Color(0xFFFF5252)
@@ -52,6 +54,14 @@ fun resolveLoadColor(
         percent >= 68.0 -> ColorWarningAmber
         else -> theme.accentPrimary
     }
+}
+
+/** "—" before the first reading; "N/D" / "N/A" if the system does not report battery temperature. */
+@Composable
+internal fun formatBatteryTemperature(snapshot: SystemMetricsSnapshot?): String {
+    if (snapshot == null) return "—"
+    return snapshot.batteryTempCelsius?.let { String.format(Locale.US, "%.1f °C", it) }
+        ?: stringResource(R.string.not_available)
 }
 
 @Composable
