@@ -80,10 +80,12 @@ private fun formatLastUsed(lastUsedMs: Long): String {
     }
 }
 
-/** "N/D" si el sistema no informa la temperatura de la batería. */
+/** "—" before the first reading; "N/D" / "N/A" if the system does not report battery temperature. */
 @Composable
-private fun formatBatteryTemperature(celsius: Double?): String {
-    return celsius?.let { String.format(Locale.US, "%.1f °C", it) } ?: stringResource(R.string.not_available)
+private fun formatBatteryTemperature(snapshot: SystemMetricsSnapshot?): String {
+    if (snapshot == null) return "—"
+    return snapshot.batteryTempCelsius?.let { String.format(Locale.US, "%.1f °C", it) }
+        ?: stringResource(R.string.not_available)
 }
 
 @Composable
@@ -430,7 +432,7 @@ fun SylverOptimizerScreen(
                     Text(
                         text = formattedStringResource(
                             R.string.cpu_dialog_battery,
-                            formatBatteryTemperature(snapshot.batteryTempCelsius)
+                            formatBatteryTemperature(snapshot)
                         ),
                         color = activeTheme.textSecondary,
                         fontSize = 12.sp
@@ -452,7 +454,7 @@ fun SylverOptimizerScreen(
 
 @Composable
 private fun DashboardContent(
-    snapshot: SystemMetricsSnapshot,
+    snapshot: SystemMetricsSnapshot?,
     ramHistory: List<Double>,
     cpuHistory: List<Double>,
     topProcesses: List<RecentAppItem>,
@@ -482,12 +484,18 @@ private fun DashboardContent(
 ) {
     val scrollState = rememberScrollState()
 
-    // "—" si una lectura falla en un dispositivo legible; "N/D" si el dispositivo no deja leer cpufreq
-    val cpuFrequencyText = snapshot.cpuFrequencyPercent?.let { String.format(Locale.US, "%.0f%%", it) }
-        ?: if (cpuFrequencyReadable) "—" else stringResource(R.string.not_available)
+    // "—" before the first reading or on a transient failure on a readable device; "N/D" / "N/A" if cpufreq is blocked.
+    val cpuFrequencyText = when {
+        snapshot == null -> "—"
+        snapshot.cpuFrequencyPercent != null -> String.format(Locale.US, "%.0f%%", snapshot.cpuFrequencyPercent)
+        cpuFrequencyReadable -> "—"
+        else -> stringResource(R.string.not_available)
+    }
 
     // El estado se basa solo en la RAM: una frecuencia alta no equivale a carga alta
     val (healthDotColor, healthTitle) = when {
+        snapshot == null ->
+            theme.textMuted to stringResource(R.string.health_analyzing)
         snapshot.ramUsagePercent >= 85.0 ->
             ColorCriticalRed to formattedStringResource(R.string.health_high, snapshot.ramUsagePercent, cpuFrequencyText)
         snapshot.ramUsagePercent >= 68.0 ->
@@ -638,7 +646,7 @@ private fun DashboardContent(
                     fontWeight = FontWeight.Bold
                 )
                 Text(
-                    text = formattedStringResource(R.string.ram_total, snapshot.totalRamGb),
+                    text = snapshot?.let { formattedStringResource(R.string.ram_total, it.totalRamGb) } ?: "—",
                     color = theme.accentPrimary,
                     fontSize = 12.sp,
                     fontWeight = FontWeight.SemiBold
@@ -652,15 +660,17 @@ private fun DashboardContent(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 CircularMetricGauge(
-                    percent = snapshot.ramUsagePercent,
-                    primaryText = String.format(Locale.US, "%.0f%%", snapshot.ramUsagePercent),
-                    secondaryText = String.format(
-                        Locale.US,
-                        "%.1f / %.1f GB",
-                        snapshot.usedRamGb,
-                        snapshot.totalRamGb
-                    ),
-                    arcColor = resolveLoadColor(snapshot.ramUsagePercent, theme = theme),
+                    percent = snapshot?.ramUsagePercent ?: 0.0,
+                    primaryText = snapshot?.let { String.format(Locale.US, "%.0f%%", it.ramUsagePercent) } ?: "—",
+                    secondaryText = snapshot?.let {
+                        String.format(
+                            Locale.US,
+                            "%.1f / %.1f GB",
+                            it.usedRamGb,
+                            it.totalRamGb
+                        )
+                    } ?: "—",
+                    arcColor = snapshot?.let { resolveLoadColor(it.ramUsagePercent, theme = theme) } ?: theme.accentPrimary,
                     trackColor = theme.subCardBorder,
                     textPrimary = theme.textPrimary,
                     textSecondary = theme.textSecondary
@@ -688,33 +698,35 @@ private fun DashboardContent(
             ) {
                 MetricDetailTile(
                     label = stringResource(R.string.ram_in_use),
-                    value = String.format(Locale.US, "%.2f GB", snapshot.usedRamGb),
+                    value = snapshot?.let { String.format(Locale.US, "%.2f GB", it.usedRamGb) } ?: "—",
                     valueColor = theme.textPrimary,
                     theme = theme,
                     modifier = Modifier.weight(1f)
                 )
                 MetricDetailTile(
                     label = stringResource(R.string.ram_available),
-                    value = String.format(Locale.US, "%.2f GB", snapshot.availableRamGb),
+                    value = snapshot?.let { String.format(Locale.US, "%.2f GB", it.availableRamGb) } ?: "—",
                     valueColor = theme.accentPrimary,
                     theme = theme,
                     modifier = Modifier.weight(1f)
                 )
                 MetricDetailTile(
                     label = stringResource(R.string.ram_kernel_cache),
-                    value = String.format(Locale.US, "%.2f GB", snapshot.systemCacheGb),
+                    value = snapshot?.let { String.format(Locale.US, "%.2f GB", it.systemCacheGb) } ?: "—",
                     valueColor = theme.accentSecondary,
                     theme = theme,
                     modifier = Modifier.weight(1f)
                 )
                 MetricDetailTile(
                     label = stringResource(R.string.ram_swap),
-                    value = String.format(
-                        Locale.US,
-                        "%.1f / %.1f GB",
-                        snapshot.swapUsedGb,
-                        snapshot.swapTotalGb
-                    ),
+                    value = snapshot?.let {
+                        String.format(
+                            Locale.US,
+                            "%.1f / %.1f GB",
+                            it.swapUsedGb,
+                            it.swapTotalGb
+                        )
+                    } ?: "—",
                     valueColor = theme.accentTertiary,
                     theme = theme,
                     modifier = Modifier.weight(1f)
@@ -834,7 +846,7 @@ private fun DashboardContent(
             ) {
                 // Frecuencia media respecto a la máxima, no uso de CPU: sin umbrales de alerta
                 CircularMetricGauge(
-                    percent = snapshot.cpuFrequencyPercent ?: 0.0,
+                    percent = snapshot?.cpuFrequencyPercent ?: 0.0,
                     primaryText = cpuFrequencyText,
                     secondaryText = stringResource(R.string.cpu_gauge_subtitle),
                     arcColor = theme.accentSecondary,
@@ -873,7 +885,7 @@ private fun DashboardContent(
                 )
                 MetricDetailTile(
                     label = stringResource(R.string.battery_temp_label),
-                    value = formatBatteryTemperature(snapshot.batteryTempCelsius),
+                    value = formatBatteryTemperature(snapshot),
                     valueColor = theme.textPrimary,
                     theme = theme,
                     modifier = Modifier.weight(1f)

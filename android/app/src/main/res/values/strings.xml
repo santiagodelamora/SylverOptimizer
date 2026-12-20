@@ -24,6 +24,7 @@
     <string name="not_available">N/D</string>
 
     <!-- Dashboard: status and 1-Click -->
+    <string name="health_analyzing">Estado del Sistema: Analizando...</string>
     <string name="health_high">Estado del Sistema: Carga Elevada (RAM %1$.0f%% • Frec. CPU %2$s)</string>
     <string name="health_moderate">Estado del Sistema: Carga Moderada (RAM %1$.0f%% • Frec. CPU %2$s)</string>
     <string name="health_optimal">Estado del Sistema: Rendimiento Óptimo (RAM %1$.0f%% • Frec. CPU %2$s)</string>

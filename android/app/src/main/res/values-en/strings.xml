@@ -21,6 +21,7 @@
     <string name="not_available">N/A</string>
 
     <!-- Dashboard: status and 1-Click -->
+    <string name="health_analyzing">System Status: Analyzing...</string>
     <string name="health_high">System Status: High Load (RAM %1$.0f%% • CPU Freq. %2$s)</string>
     <string name="health_moderate">System Status: Moderate Load (RAM %1$.0f%% • CPU Freq. %2$s)</string>
     <string name="health_optimal">System Status: Optimal Performance (RAM %1$.0f%% • CPU Freq. %2$s)</string>

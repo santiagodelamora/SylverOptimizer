@@ -56,11 +56,10 @@ class SystemMonitorService(private val context: Context) : SystemMonitor {
         context.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
 
     override val logicalCores: Int = Runtime.getRuntime().availableProcessors()
-    override val cpuModelName: String = readCpuModelName()
     override val deviceArchitecture: String = Build.SUPPORTED_ABIS.firstOrNull() ?: "arm64-v8a"
 
-    /** false si el dispositivo no deja leer las frecuencias de CPU en sysfs (la métrica se muestra N/D). */
-    override val cpuFrequencyReadable: Boolean = readCpuFrequencyPercent() != null
+    @Volatile
+    private var cachedCpuModelName: String? = null
 
     /** Etiqueta y si se puede abrir, por paquete: cargarlas es lo más costoso de la lista de apps. */
     private data class AppMeta(val label: String, val launchable: Boolean)
@@ -73,8 +72,15 @@ class SystemMonitorService(private val context: Context) : SystemMonitor {
     @Volatile
     private var lastBatteryReadMs: Long = 0L
 
+    override suspend fun getCpuModelNameAsync(): String {
+        cachedCpuModelName?.let { return it }
+        return withContext(Dispatchers.IO) {
+            cachedCpuModelName ?: readCpuModelName().also { cachedCpuModelName = it }
+        }
+    }
+
     override suspend fun getMetricsSnapshotAsync(): SystemMetricsSnapshot = withContext(Dispatchers.IO) {
-        getMetricsSnapshot()
+        readMetricsSnapshot()
     }
 
     override fun hasUsageStatsPermission(): Boolean {
@@ -100,7 +106,7 @@ class SystemMonitorService(private val context: Context) : SystemMonitor {
         }
     }
 
-    override fun getMetricsSnapshot(): SystemMetricsSnapshot {
+    private fun readMetricsSnapshot(): SystemMetricsSnapshot {
         val memInfo = ActivityManager.MemoryInfo()
         activityManager.getMemoryInfo(memInfo)
 

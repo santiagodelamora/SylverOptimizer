@@ -21,6 +21,7 @@ import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -227,6 +228,46 @@ class SylverOptimizerViewModelTest {
     }
 
     @Test
+    fun startupLoadsInitialSnapshotAndCpuModelAsynchronously() {
+        val snapshotGate = CompletableDeferred<SystemMetricsSnapshot>()
+        val cpuModelGate = CompletableDeferred<String>()
+        val monitor = FakeMonitor(
+            ramPercent = 63.0,
+            cpuFrequencyPercent = 48.0,
+            snapshotGate = snapshotGate,
+            cpuModelGate = cpuModelGate
+        )
+
+        val vm = createViewModel(monitor = monitor)
+
+        assertNull(vm.snapshot)
+        assertEquals("—", vm.cpuModelName)
+        assertTrue(vm.cpuFrequencyReadable)
+
+        snapshotGate.complete(monitor.buildSnapshot())
+        cpuModelGate.complete("Snapdragon Test")
+
+        assertEquals(63.0, vm.snapshot!!.ramUsagePercent, 0.0)
+        assertEquals(48.0, vm.snapshot!!.cpuFrequencyPercent!!, 0.0)
+        assertEquals("Snapdragon Test", vm.cpuModelName)
+        assertTrue(vm.cpuFrequencyReadable)
+    }
+
+    @Test
+    fun startupLogsOnceWhenCpuFrequencyIsUnreadable() = runTest(dispatcher) {
+        val monitor = FakeMonitor(cpuFrequencyPercent = null)
+        val vm = createViewModel(monitor = monitor)
+
+        assertFalse(vm.cpuFrequencyReadable)
+        assertEquals(1, vm.activityLog.count { "cpufreq en sysfs" in it })
+
+        vm.telemetryTick()
+
+        assertFalse(vm.cpuFrequencyReadable)
+        assertEquals(1, vm.activityLog.count { "cpufreq en sysfs" in it })
+    }
+
+    @Test
     fun formatSessionCounterSwitchesToGigabytes() {
         assertEquals("512.0 MB", formatSessionCounter(512.0))
         assertEquals("1.50 GB", formatSessionCounter(1536.0))
@@ -260,14 +301,15 @@ private class FakeSettingsStore(initial: AppSettingsData = AppSettingsData()) : 
 private class FakeMonitor(
     var ramPercent: Double = 50.0,
     var cpuFrequencyPercent: Double? = 40.0,
-    var usageAccess: Boolean = true
+    var usageAccess: Boolean = true,
+    private val cpuModel: String = "Test SoC",
+    private val snapshotGate: CompletableDeferred<SystemMetricsSnapshot>? = null,
+    private val cpuModelGate: CompletableDeferred<String>? = null
 ) : SystemMonitor {
     override val logicalCores = 8
-    override val cpuModelName = "Test SoC"
     override val deviceArchitecture = "arm64-v8a"
-    override val cpuFrequencyReadable = true
 
-    override fun getMetricsSnapshot() = SystemMetricsSnapshot(
+    fun buildSnapshot() = SystemMetricsSnapshot(
         cpuFrequencyPercent = cpuFrequencyPercent,
         ramUsagePercent = ramPercent,
         totalRamGb = 8.0,
@@ -281,7 +323,8 @@ private class FakeMonitor(
         batteryTempCelsius = 30.0
     )
 
-    override suspend fun getMetricsSnapshotAsync() = getMetricsSnapshot()
+    override suspend fun getCpuModelNameAsync() = cpuModelGate?.await() ?: cpuModel
+    override suspend fun getMetricsSnapshotAsync() = snapshotGate?.await() ?: buildSnapshot()
     override fun hasUsageStatsPermission() = usageAccess
     override fun getRecentlyUsedApps(limit: Int) = listOf(RecentAppItem("com.example.app", "Example", 0L))
 }

@@ -64,9 +64,13 @@ class SylverOptimizerViewModel(
 
     val themes: List<ColorThemeDefinition> get() = settingsStore.themes
     val logicalCores: Int get() = monitor.logicalCores
-    val cpuModelName: String get() = monitor.cpuModelName
     val deviceArchitecture: String get() = monitor.deviceArchitecture
-    val cpuFrequencyReadable: Boolean get() = monitor.cpuFrequencyReadable
+
+    var cpuModelName: String by mutableStateOf("—")
+        private set
+
+    var cpuFrequencyReadable: Boolean by mutableStateOf(true)
+        private set
 
     var currentSettings: AppSettingsData by mutableStateOf(settingsStore.current)
         private set
@@ -74,8 +78,8 @@ class SylverOptimizerViewModel(
     var activeTheme: ColorThemeDefinition by mutableStateOf(settingsStore.getThemeById(settingsStore.current.themeId))
         private set
 
-    // Primera lectura real y síncrona, para no mostrar valores inventados al abrir la app
-    var snapshot: SystemMetricsSnapshot by mutableStateOf(monitor.getMetricsSnapshot())
+    // Null until the first off-main-thread reading arrives so startup never does blocking I/O or shows invented figures.
+    var snapshot: SystemMetricsSnapshot? by mutableStateOf(null)
         private set
 
     private val _ramHistory = mutableStateListOf<Double>().apply { repeat(HISTORY_MAX_POINTS) { add(0.0) } }
@@ -112,6 +116,7 @@ class SylverOptimizerViewModel(
 
     private val autoOptimizePolicy = AutoOptimizePolicy()
     private var lastListRefreshMs = clockMs()
+    private var cpuFrequencyChecked = false
 
     init {
         addLog(strings.get(R.string.log_started))
@@ -119,14 +124,31 @@ class SylverOptimizerViewModel(
         if (!canCloseOtherApps) {
             addLog(strings.get(R.string.log_android14))
         }
-        if (!monitor.cpuFrequencyReadable) {
-            addLog(strings.get(R.string.log_cpu_freq_unreadable))
-        }
 
+        // Load initial telemetry, SoC metadata, recent apps, and cache size off the main thread.
+        viewModelScope.launch {
+            recordSnapshot(monitor.getMetricsSnapshotAsync())
+        }
+        viewModelScope.launch {
+            cpuModelName = monitor.getCpuModelNameAsync()
+        }
         viewModelScope.launch {
             refreshRecentApps()
             val initialScan = optimizer.scanAppCacheAsync()
             diskCacheSizeText = String.format(Locale.US, "%.2f MB", initialScan.totalSizeMb)
+        }
+    }
+
+    private fun recordSnapshot(snap: SystemMetricsSnapshot) {
+        snapshot = snap
+        if (!cpuFrequencyChecked) {
+            cpuFrequencyChecked = true
+            cpuFrequencyReadable = snap.cpuFrequencyPercent != null
+            if (!cpuFrequencyReadable) {
+                addLog(strings.get(R.string.log_cpu_freq_unreadable))
+            }
+        } else if (snap.cpuFrequencyPercent != null && !cpuFrequencyReadable) {
+            cpuFrequencyReadable = true
         }
     }
 
@@ -161,7 +183,7 @@ class SylverOptimizerViewModel(
     /** Una lectura de telemetría: historiales, refresco periódico de la lista y auto-optimización. */
     internal suspend fun telemetryTick() {
         val snap = monitor.getMetricsSnapshotAsync()
-        snapshot = snap
+        recordSnapshot(snap)
 
         if (_ramHistory.size >= HISTORY_MAX_POINTS) _ramHistory.removeAt(0)
         _ramHistory.add(snap.ramUsagePercent)
@@ -188,7 +210,7 @@ class SylverOptimizerViewModel(
             releaseRamNow()
 
             // releaseRamNow deja en snapshot la lectura tomada después de la solicitud
-            val ramAfter = snapshot.ramUsagePercent
+            val ramAfter = snapshot?.ramUsagePercent ?: snap.ramUsagePercent
             val waitIncreased = autoOptimizePolicy.recordTrim(ramAfter, threshold, nowMs)
             val rearmBelow = threshold - AutoOptimizePolicy.REARM_MARGIN_PERCENT
             if (ramAfter >= rearmBelow) {
@@ -258,7 +280,7 @@ class SylverOptimizerViewModel(
             sessionFreedRamMb += result.freedRamMb
             lastActionBannerText = "✅ ${result.summaryMessage}"
             addLog(result.summaryMessage)
-            snapshot = monitor.getMetricsSnapshotAsync()
+            recordSnapshot(monitor.getMetricsSnapshotAsync())
             refreshRecentApps()
         } finally {
             isBusy = false
@@ -287,7 +309,7 @@ class SylverOptimizerViewModel(
         sessionCleanedCacheMb += diskRes.freedDiskMb
         addLog(diskRes.summaryMessage)
 
-        snapshot = monitor.getMetricsSnapshotAsync()
+        recordSnapshot(monitor.getMetricsSnapshotAsync())
         refreshRecentApps()
 
         val postScan = optimizer.scanAppCacheAsync()
@@ -302,7 +324,7 @@ class SylverOptimizerViewModel(
         sessionFreedRamMb += res.freedRamMb
         lastActionBannerText = "✅ ${res.summaryMessage}"
         addLog(res.summaryMessage)
-        snapshot = monitor.getMetricsSnapshotAsync()
+        recordSnapshot(monitor.getMetricsSnapshotAsync())
         refreshRecentApps()
     }
 
@@ -331,7 +353,7 @@ class SylverOptimizerViewModel(
         }
         lastActionBannerText = if (ok) "✅ $msg" else "ℹ️ $msg"
         addLog(msg)
-        snapshot = monitor.getMetricsSnapshotAsync()
+        recordSnapshot(monitor.getMetricsSnapshotAsync())
         refreshRecentApps()
     }
 

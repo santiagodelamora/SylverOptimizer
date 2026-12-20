@@ -18,11 +18,9 @@ interface SettingsStore {
 /** Telemetría del sistema y lista de apps usadas recientemente. */
 interface SystemMonitor {
     val logicalCores: Int
-    val cpuModelName: String
     val deviceArchitecture: String
-    val cpuFrequencyReadable: Boolean
 
-    fun getMetricsSnapshot(): SystemMetricsSnapshot
+    suspend fun getCpuModelNameAsync(): String
     suspend fun getMetricsSnapshotAsync(): SystemMetricsSnapshot
     fun hasUsageStatsPermission(): Boolean
     fun getRecentlyUsedApps(limit: Int = 12): List<RecentAppItem>
