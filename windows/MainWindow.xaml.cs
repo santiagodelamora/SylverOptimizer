@@ -442,8 +442,9 @@ public partial class MainWindow : Window
         if (sender is Button { Tag: string tagStr } && int.TryParse(tagStr, out int intervalMs))
         {
             _viewModel.SetTelemetryInterval(intervalMs);
-            _telemetryTimer.Interval = TimeSpan.FromMilliseconds(intervalMs);
-            UpdateTelemetryIntervalButtons(intervalMs);
+            int appliedIntervalMs = _viewModel.Settings.TelemetryIntervalMs;
+            _telemetryTimer.Interval = TimeSpan.FromMilliseconds(appliedIntervalMs);
+            UpdateTelemetryIntervalButtons(appliedIntervalMs);
         }
     }
 

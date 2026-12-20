@@ -9,6 +9,10 @@ namespace SylverOptimizer.Services;
 
 public sealed class AppSettingsData
 {
+    public const int MinAutoOptimizeThresholdPercent = 65;
+    public const int MaxAutoOptimizeThresholdPercent = 95;
+    public const int DefaultTelemetryIntervalMs = 1000;
+
     /// <summary>
     /// Versión del formato de ajustes. Vale 0 en archivos anteriores a que existiera, lo que permite
     /// migrar valores predeterminados que cambiaron.
@@ -18,13 +22,19 @@ public sealed class AppSettingsData
     public string ThemeId { get; set; } = "EmeraldCyber";
     public bool AutoOptimizeEnabled { get; set; } = false;
     public int AutoOptimizeThresholdPercent { get; set; } = 85;
-    public int TelemetryIntervalMs { get; set; } = 1000;
+    public int TelemetryIntervalMs { get; set; } = DefaultTelemetryIntervalMs;
     public bool FlushDnsOnClean { get; set; } = true;
     /// <summary>
     /// Desactivado por defecto: purgar la Standby List descarta la caché de disco de Windows y obliga
     /// a las apps a releer sus datos del disco.
     /// </summary>
     public bool PurgeStandbyOnOneClick { get; set; } = false;
+
+    public static int NormalizeAutoOptimizeThreshold(int thresholdPercent) =>
+        Math.Clamp(thresholdPercent, MinAutoOptimizeThresholdPercent, MaxAutoOptimizeThresholdPercent);
+
+    public static int NormalizeTelemetryInterval(int intervalMs) =>
+        intervalMs is 500 or 1000 or 2000 ? intervalMs : DefaultTelemetryIntervalMs;
 }
 
 public sealed record ColorThemeDefinition(
@@ -175,6 +185,9 @@ public sealed class AppSettingsService : ISettingsStore
 
     public void SaveSettings()
     {
+        Current.AutoOptimizeThresholdPercent = AppSettingsData.NormalizeAutoOptimizeThreshold(Current.AutoOptimizeThresholdPercent);
+        Current.TelemetryIntervalMs = AppSettingsData.NormalizeTelemetryInterval(Current.TelemetryIntervalMs);
+
         try
         {
             string? dir = Path.GetDirectoryName(_settingsFilePath);
@@ -218,11 +231,8 @@ public sealed class AppSettingsService : ISettingsStore
                 var loaded = JsonSerializer.Deserialize<AppSettingsData>(json);
                 if (loaded != null)
                 {
-                    loaded.AutoOptimizeThresholdPercent = Math.Clamp(loaded.AutoOptimizeThresholdPercent, 65, 95);
-                    if (loaded.TelemetryIntervalMs is not (500 or 1000 or 2000))
-                    {
-                        loaded.TelemetryIntervalMs = 1000;
-                    }
+                    loaded.AutoOptimizeThresholdPercent = AppSettingsData.NormalizeAutoOptimizeThreshold(loaded.AutoOptimizeThresholdPercent);
+                    loaded.TelemetryIntervalMs = AppSettingsData.NormalizeTelemetryInterval(loaded.TelemetryIntervalMs);
 
                     if (loaded.SettingsVersion < 2)
                     {

@@ -294,6 +294,24 @@ public class DashboardViewModelTests
         Assert.Equal(3, _settings.SaveCalls);
     }
 
+    [Theory]
+    [InlineData(500, 500)]
+    [InlineData(1000, 1000)]
+    [InlineData(2000, 2000)]
+    [InlineData(750, 1000)]
+    [InlineData(0, 1000)]
+    [InlineData(-500, 1000)]
+    public void SetTelemetryInterval_NormalizesUnsupportedValuesAndLogsAppliedInterval(int requested, int expected)
+    {
+        var vm = CreateViewModel();
+
+        vm.SetTelemetryInterval(requested);
+
+        Assert.Equal(expected, vm.Settings.TelemetryIntervalMs);
+        Assert.Equal(1, _settings.SaveCalls);
+        Assert.Contains($"{expected / 1000.0:N1}s", vm.ActivityLog[0]);
+    }
+
     [Fact]
     public void ResetDefaults_ReplacesSettingsAndLogs()
     {

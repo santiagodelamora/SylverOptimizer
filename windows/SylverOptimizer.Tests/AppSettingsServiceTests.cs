@@ -81,6 +81,24 @@ public sealed class AppSettingsServiceTests : IDisposable
     }
 
     [Fact]
+    public void SaveSettings_NormalizesThresholdAndTelemetryInterval()
+    {
+        string path = Path.Combine(_dir, "settings.json");
+        var service = new AppSettingsService(path);
+        service.Current.AutoOptimizeThresholdPercent = 120;
+        service.Current.TelemetryIntervalMs = 750;
+
+        service.SaveSettings();
+
+        Assert.Equal(95, service.Current.AutoOptimizeThresholdPercent);
+        Assert.Equal(1000, service.Current.TelemetryIntervalMs);
+
+        string json = File.ReadAllText(path);
+        Assert.Contains("\"AutoOptimizeThresholdPercent\": 95", json);
+        Assert.Contains("\"TelemetryIntervalMs\": 1000", json);
+    }
+
+    [Fact]
     public void CorruptedFile_UsesDefaults()
     {
         string path = WriteSettings("{ esto no es JSON");

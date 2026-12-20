@@ -535,7 +535,7 @@ public sealed class DashboardViewModel : INotifyPropertyChanged
 
     public void SetAutoOptimizeThreshold(int thresholdPercent)
     {
-        Settings.AutoOptimizeThresholdPercent = Math.Clamp(thresholdPercent, 65, 95);
+        Settings.AutoOptimizeThresholdPercent = AppSettingsData.NormalizeAutoOptimizeThreshold(thresholdPercent);
         _settings.SaveSettings();
     }
 
@@ -548,9 +548,10 @@ public sealed class DashboardViewModel : INotifyPropertyChanged
 
     public void SetTelemetryInterval(int intervalMs)
     {
-        Settings.TelemetryIntervalMs = intervalMs;
+        int normalized = AppSettingsData.NormalizeTelemetryInterval(intervalMs);
+        Settings.TelemetryIntervalMs = normalized;
         _settings.SaveSettings();
-        AddLog(string.Format(Strings.SettingsLog_IntervalFormat, intervalMs / 1000.0));
+        AddLog(string.Format(Strings.SettingsLog_IntervalFormat, normalized / 1000.0));
     }
 
     public void ResetDefaults()
