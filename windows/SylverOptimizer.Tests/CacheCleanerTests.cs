@@ -176,4 +176,16 @@ public sealed class CacheCleanerTests : IDisposable
 
         Assert.Equal(expected, result);
     }
+
+    [Fact]
+    public void CreateFlushDnsStartInfo_ResolvesIpconfigInSystemDirectory()
+    {
+        ProcessStartInfo psi = OptimizerService.CreateFlushDnsStartInfo();
+
+        Assert.True(Path.IsPathFullyQualified(psi.FileName));
+        Assert.Equal(Path.Combine(Environment.SystemDirectory, "ipconfig.exe"), psi.FileName, ignoreCase: true);
+        Assert.Equal("/flushdns", psi.Arguments);
+        Assert.True(psi.CreateNoWindow);
+        Assert.False(psi.UseShellExecute);
+    }
 }

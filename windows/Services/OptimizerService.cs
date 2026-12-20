@@ -770,19 +770,30 @@ public sealed class OptimizerService : IRamOptimizer
         }
     }
 
+    internal static ProcessStartInfo CreateFlushDnsStartInfo()
+    {
+        // Resolve ipconfig.exe from System32 explicitly to avoid PATH or working-directory hijacking when elevated.
+        string ipconfigPath = Path.Combine(Environment.SystemDirectory, "ipconfig.exe");
+        return new ProcessStartInfo
+        {
+            FileName = ipconfigPath,
+            Arguments = "/flushdns",
+            CreateNoWindow = true,
+            UseShellExecute = false,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true
+        };
+    }
+
     private static bool FlushDnsCache()
     {
         try
         {
-            var psi = new ProcessStartInfo
+            ProcessStartInfo psi = CreateFlushDnsStartInfo();
+            if (!Path.IsPathFullyQualified(psi.FileName) || !File.Exists(psi.FileName))
             {
-                FileName = "ipconfig.exe",
-                Arguments = "/flushdns",
-                CreateNoWindow = true,
-                UseShellExecute = false,
-                RedirectStandardOutput = true,
-                RedirectStandardError = true
-            };
+                return false;
+            }
 
             using var proc = Process.Start(psi);
             if (proc == null)
@@ -790,7 +801,15 @@ public sealed class OptimizerService : IRamOptimizer
                 return false;
             }
 
-            proc.WaitForExit(4000);
+            // Drain redirected streams asynchronously so ipconfig cannot block on a full pipe buffer.
+            proc.BeginOutputReadLine();
+            proc.BeginErrorReadLine();
+
+            if (!proc.WaitForExit(4000))
+            {
+                return false;
+            }
+
             return proc.ExitCode == 0;
         }
         catch
